@@ -5,10 +5,10 @@
   "description": "Manages CLAUDE.md and AGENTS.md: one skill to create, prune and edit them, and hooks that cap their size and keep the two files identical.",
   "author": {
     "name": "jjimenezc",
-    "url": "https://github.com/ilien-dev"
+    "url": "https://github.com/illien-dev"
   },
-  "homepage": "https://github.com/ilien-dev/themis",
-  "repository": "https://github.com/ilien-dev/themis",
+  "homepage": "https://github.com/illien-dev/themis",
+  "repository": "https://github.com/illien-dev/themis",
   "license": "MIT",
   "keywords": [
     "claude-md",
