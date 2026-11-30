@@ -1,80 +1,104 @@
 {
-  "picture:cap.src.svg": {
-    "sha": "7b6b44a25f09acc1",
+  "picture:features.src.svg": {
+    "sha": "236f35fdc7c6328d",
     "pass": true,
-    "answer": "size cap: over 2,760 denied, condensed, lands at 2,470",
-    "why": "graded pass by a fresh grader agent"
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
   },
-  "section:How an edit goes through": {
-    "sha": "b2f8cbd051501ea6",
+  "section:What you get": {
+    "sha": "edf6995494c7e711",
     "pass": true,
-    "answer": "over the cap the edit is denied and Claude condenses",
-    "why": "graded pass by a fresh grader agent"
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
+  },
+  "picture:cap.src.svg": {
+    "sha": "ebacefea69d6e9b1",
+    "pass": true,
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
+  },
+  "section:How it works": {
+    "sha": "f2cfcf719ee1866d",
+    "pass": true,
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
   },
   "picture:audit.src.svg": {
-    "sha": "aae6b13f595bb40b",
+    "sha": "d85dc0f240875015",
     "pass": true,
-    "answer": "audit tags each line, asks, applies after Yes",
-    "why": "graded pass by a fresh grader agent"
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
   },
-  "section:Use it": {
-    "sha": "75bdcd61e677b9a7",
+  "section:Use it: CLAUDE.md best practices, applied": {
+    "sha": "ad583869af71ed87",
     "pass": true,
-    "answer": "audit marks each line and applies what you approve",
-    "why": "graded pass by a fresh grader agent"
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
   },
   "icon:hero.src.svg#1": {
-    "sha": "fb22e5aeb8c3e943",
+    "sha": "6cdfd2639b6f3c1a",
     "pass": true,
-    "answer": "checkmark: done/passed",
-    "why": "graded pass by a fresh grader agent"
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
   },
   "icon:hero.src.svg#2": {
-    "sha": "2b6d57b257e8850c",
+    "sha": "fd37e5d6da90b518",
     "pass": true,
-    "answer": "checkmark: done/passed",
-    "why": "graded pass by a fresh grader agent"
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
   },
   "icon:hero.src.svg#3": {
-    "sha": "df0aa0c5a3c47718",
+    "sha": "52cb33ec10704595",
     "pass": true,
-    "answer": "checkmark: done/passed",
-    "why": "graded pass by a fresh grader agent"
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
   },
   "icon:hero.src.svg#4": {
-    "sha": "80f2d94bfb25b4a0",
-    "pass": true,
-    "answer": "two squares: copy",
-    "why": "graded pass by a fresh grader agent"
+    "sha": "eacc81506741140a",
+    "pass": false,
+    "answer": "copy or duplicate, not sure",
+    "why": "graded by a fresh grader agent: read correctly but the blind judge was not sure"
   },
-  "icon:hero.src.svg#5": {
-    "sha": "96cdb3f8d8d4c48e",
-    "pass": true,
-    "answer": "eye: view",
-    "why": "graded pass by a fresh grader agent"
+  "icon:features.src.svg#1": {
+    "sha": "e278cd0b063e1524",
+    "pass": false,
+    "answer": "gauge for a usage meter or limit, not sure",
+    "why": "graded by a fresh grader agent: read correctly but the blind judge was not sure"
   },
-  "icon:hero.src.svg#6": {
-    "sha": "b5fdd4eb413e95ec",
+  "icon:features.src.svg#2": {
+    "sha": "dbe10502a08c7d72",
     "pass": true,
-    "answer": "eye: view",
-    "why": "graded pass by a fresh grader agent"
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
+  },
+  "icon:features.src.svg#3": {
+    "sha": "ced970e80cd8451d",
+    "pass": true,
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
+  },
+  "icon:features.src.svg#4": {
+    "sha": "e4ec990cac2bc081",
+    "pass": true,
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
   },
   "icon:cap.src.svg#1": {
-    "sha": "9ce26c7c73fb7391",
+    "sha": "aa4534f83254b73d",
     "pass": true,
-    "answer": "X in circle: denied",
-    "why": "graded pass by a fresh grader agent"
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
   },
   "icon:cap.src.svg#2": {
-    "sha": "2aab78b6f889ae55",
-    "pass": true,
-    "answer": "check in circle: success",
-    "why": "graded pass by a fresh grader agent"
+    "sha": "ab890dd1e5fc5fb5",
+    "pass": false,
+    "answer": "success or accepted, not sure",
+    "why": "graded by a fresh grader agent: read correctly but the blind judge was not sure"
   },
   "readme": {
-    "sha": "d6051486eb118723",
+    "sha": "a4d4033fbe7227c2",
     "pass": true,
-    "answer": "keeps CLAUDE.md and AGENTS.md identical and under ~2,500 tokens for developers using several agents",
-    "why": "graded pass by a fresh grader agent"
+    "answer": "understood as meant",
+    "why": "graded by a fresh grader agent"
   }
 }
