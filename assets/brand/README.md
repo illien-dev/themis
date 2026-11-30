@@ -56,4 +56,4 @@ All three are free under the SIL Open Font License. In the logo files the name i
 
 Before using the identity in public, run a trademark search.
 
-Identity made with [kothar](https://github.com/ilien-dev/kothar).
+Identity made with [kothar](https://github.com/illien-dev/kothar).
