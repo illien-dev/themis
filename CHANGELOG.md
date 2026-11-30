@@ -114,7 +114,7 @@ themis is now only a manager for `CLAUDE.md` and `AGENTS.md`. This release is no
 
 ### Migrating from 1.x
 
-- **Removed commands.** `/themis:ariadne`, `/themis:daedalus`, `/themis:apollo`, `/themis:argus` and `/themis:hermes` no longer exist and have no replacement in themis. Claude Code's built-in `/code-review` and `/simplify` cover review; planning, building, debugging and commit messages are plain requests again. To keep the old skills, pin the marketplace to the last 1.x release (`/plugin marketplace add ilien-dev/themis#v1.1.1`), or copy their `SKILL.md` files from the `v1.1.1` tag into your own `.claude/skills/`.
+- **Removed commands.** `/themis:ariadne`, `/themis:daedalus`, `/themis:apollo`, `/themis:argus` and `/themis:hermes` no longer exist and have no replacement in themis. Claude Code's built-in `/code-review` and `/simplify` cover review; planning, building, debugging and commit messages are plain requests again. To keep the old skills, pin the marketplace to the last 1.x release (`/plugin marketplace add illien-dev/themis#v1.1.1`), or copy their `SKILL.md` files from the `v1.1.1` tag into your own `.claude/skills/`.
 - **The resident rule.** Sessions no longer start with "describing a problem gets an assessment, not an edit; reuse helpers; list other defects". If you relied on it, put that sentence in your own `CLAUDE.md`.
 - **`.themis/` folders.** `ariadne` wrote `.themis/spec.md` and tickets into your projects, and `daedalus` read them. Nothing reads them now. themis does not delete or touch them: keep them as plain documents, move what is still useful into your tracker, or remove the folder.
 - **`/themis:hestia`** is `/themis:themis`. Update any docs, aliases or `CLAUDE.md` lines that name it.
@@ -135,7 +135,7 @@ themis is now only a manager for `CLAUDE.md` and `AGENTS.md`. This release is no
 - `hestia` is now model-invocable: Claude loads it before creating or editing a CLAUDE.md. New `edit` mode changes only what was asked instead of auditing the whole file.
 - The cap hook's rejection now tells Claude to load `hestia`.
 - Not re-measured: c13–c15 were run with `hestia` user-invoked only.
-- Public release on GitHub (`ilien-dev/themis`): LICENSE (MIT), SECURITY.md, homepage and repository in the manifest, install instructions for the GitHub marketplace.
+- Public release on GitHub (`illien-dev/themis`): LICENSE (MIT), SECURITY.md, homepage and repository in the manifest, install instructions for the GitHub marketplace.
 - Eval scripts no longer hard-code local paths; an optional extra root CA is read from `evals/deepswe/extra-ca.crt`.
 
 ## 1.0.0 — 2026-09-29

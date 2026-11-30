@@ -22,4 +22,4 @@ The `evals/` directory is a research harness, not part of the plugin. It runs bi
 
 ## Reporting a vulnerability
 
-Open a [private security advisory](https://github.com/ilien-dev/themis/security/advisories/new) on GitHub. Please do not file public issues for security problems.
+Open a [private security advisory](https://github.com/illien-dev/themis/security/advisories/new) on GitHub. Please do not file public issues for security problems.

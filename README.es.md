@@ -50,7 +50,7 @@ Las escrituras desde la shell a un archivo de reglas (`>`, `tee`, `sed -i`, `Set
 ## Instalación
 
 ```text
-/plugin marketplace add ilien-dev/themis
+/plugin marketplace add illien-dev/themis
 /plugin install themis@themis
 ```
 

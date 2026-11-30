@@ -50,7 +50,7 @@ Shell writes to rule files (`>`, `tee`, `sed -i`, `Set-Content` and the like) ar
 ## Install
 
 ```text
-/plugin marketplace add ilien-dev/themis
+/plugin marketplace add illien-dev/themis
 /plugin install themis@themis
 ```
 
