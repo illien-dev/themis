@@ -1,53 +1,73 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-    <img src="assets/hero-light.svg" alt="Claude edits CLAUDE.md in a Claude Code session. The PreToolUse hook checks the size (1,840 of 2,500 tokens), the rule gate (keep) and the pair (same). The new rule lands in CLAUDE.md and the PostToolUse hook copies it to AGENTS.md. Claude Code reads CLAUDE.md; other agents read AGENTS.md." width="100%">
+    <img src="assets/hero-light.svg" alt="In a Claude Code session, Claude adds the line npm run check first to CLAUDE.md. themis checks it: 1,840 of 2,500 tokens, rule keep, files the same. The line lands in CLAUDE.md and themis copies it to AGENTS.md, so both files hold the same text." width="100%">
   </picture>
 </p>
 
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
-<h1 align="center">themis: one rule file for every coding agent</h1>
+<h1 align="center">themis: sync CLAUDE.md and AGENTS.md for every coding agent</h1>
 
-<p align="center"><b>CLAUDE.md and AGENTS.md, short and identical, without keeping them in step by hand.</b></p>
+<p align="center"><b>One short rule file, kept to CLAUDE.md best practices, that every coding agent reads the same.</b></p>
 
 <p align="center">
-  <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude_Code-plugin-1D6A99">
-  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-1D6A99">
-  <img alt="Node.js 18 or later" src="https://img.shields.io/badge/node-%E2%89%A518-1D6A99">
-  <img alt="MIT licence" src="https://img.shields.io/badge/license-MIT-1D6A99">
+  <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude_Code-plugin-127C6E">
+  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-127C6E">
+  <img alt="Node.js 18 or later" src="https://img.shields.io/badge/node-%E2%89%A518-127C6E">
+  <img alt="MIT licence" src="https://img.shields.io/badge/license-MIT-127C6E">
 </p>
 
-<p align="center"><a href="#what-it-does">What it does</a> · <a href="#how-an-edit-goes-through">How it works</a> · <a href="#install">Install</a> · <a href="#use-it">Use it</a> · <a href="#options">Options</a> · <a href="#what-was-measured">Results</a> · <a href="#limits">Limits</a></p>
+<p align="center"><a href="#what-you-get">What you get</a> · <a href="#claudemd-vs-agentsmd">CLAUDE.md vs AGENTS.md</a> · <a href="#how-it-works">How it works</a> · <a href="#install">Install</a> · <a href="#use-it-claudemd-best-practices-applied">Use it</a> · <a href="#questions">Questions</a> · <a href="#limits">Limits</a></p>
 
 ---
 
-**themis is a Claude Code plugin for the rule files coding agents read.** Claude Code reads `CLAUDE.md`; Codex, Cursor, Copilot and others read `AGENTS.md`. Left alone, the two drift apart, and every correction adds a line that costs tokens in every session. themis gives you one skill that writes and prunes them, and three hooks that copy each edit to the other file, hold both under about 2,500 tokens and check each new rule against the repository.
+**themis is a Claude Code plugin.** With it you sync CLAUDE.md and AGENTS.md without copying by hand. It settles CLAUDE.md vs AGENTS.md for you: Claude Code reads one file, while Codex, Cursor, GitHub Copilot and other agents read the other. Both stay short, and every new rule is checked before it lands.
 
-## What it does
+It is for anyone who works with more than one coding agent and wants them all to follow the same rules. Every line in those files is read at the start of every session, so a shorter file also costs fewer tokens.
 
-- **One text in two files.** After Claude edits `CLAUDE.md` or `AGENTS.md`, a hook copies it over its twin, byte for byte. A tool that reads only one of them still gets the whole text.
-- **A size cap.** An edit that would take a rule file past about 2,500 tokens, `@path` imports included, is denied with instructions to condense.
-- **Differences reported, never resolved for you.** When someone changed one file outside Claude, themis says so and asks which text is right.
-- **A gate for new rules.** Fixed checks, with no model, flag a rule the repository already shows, a tool already enforces, generic advice, a ban that belongs in a hook, a long procedure or shouting.
-- **One skill.** `/themis:themis` creates, audits, edits and syncs the pair.
+## What you get
 
-## How an edit goes through
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features-dark.svg">
+  <img src="assets/readme/features-light.svg" alt="A CLAUDE.md file with four parts lit one at a time: a size meter at 1,840 of 2,500 tokens, the rule Write clean code flagged as generic, a warning that AGENTS.md differs, and the command /themis:themis audit. A card names each one: size limit, rule check, twin watch, one command." width="100%">
+</picture></p>
+
+- **A size limit.** An edit that would take a rule file past about 2,500 tokens is stopped, and Claude is told to make it shorter.
+- **A rule check.** A new rule that only repeats what the project already shows, or says something generic like "write clean code", is flagged.
+- **A twin watch.** When someone changed one of the two files outside Claude, themis says so and asks you which text is right. It never picks one for you.
+- **One command.** `/themis:themis` writes the files from your project, prunes them, or brings the two back in line.
+
+## CLAUDE.md vs AGENTS.md
+
+Coding agents read their instructions from a Markdown file in your repository, and they do not agree on its name.
+
+| File | Read by | What themis does |
+|---|---|---|
+| `CLAUDE.md` | Claude Code | Kept under the size limit |
+| `AGENTS.md` | Codex, Cursor, GitHub Copilot and others | Kept identical: whichever file Claude edits, the other gets a copy |
+
+Recent versions of Claude Code also read `AGENTS.md`, but only when there is no `CLAUDE.md`. Keeping both, identical, is the one setup every tool understands. You write the rules once: AGENTS.md for GitHub Copilot, Codex and Cursor, CLAUDE.md for Claude Code.
+
+## How it works
 
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/cap-dark.svg">
   <img src="assets/readme/cap-light.svg" alt="Four new lines would take CLAUDE.md to about 2,760 tokens, past the 2,500 cap, so the edit is denied. Three lines are merged into one, the release steps move to docs/release.md, and the edit lands at about 2,470 tokens." width="100%">
 </picture></p>
 
-1. Claude calls `Edit`, `Write` or `MultiEdit` on `CLAUDE.md`, `AGENTS.md` or `CLAUDE.local.md`.
-2. The `PreToolUse` hook measures the result. Over the cap, the edit is denied and Claude condenses: it merges lines that repeat one pattern, or moves a long procedure to a doc and leaves a pointer. An edit to a pair that already differs is denied too, and you are asked which text is right.
-3. The rule gate judges the new rules. By default the edit goes through and Claude tells you what was flagged and why.
-4. The edit lands, and the `PostToolUse` hook copies the file over its twin, so the pair stays byte for byte the same.
-5. At every session start, the `SessionStart` hook checks each pair in the project and reports the ones that differ.
+themis works through Claude Code hooks: small programs that run before and after Claude touches a file.
 
-Shell writes to rule files (`>`, `tee`, `sed -i`, `Set-Content` and the like) are denied, so the cap cannot be skipped from the shell. What parity covers, file by file, is in [docs/hooks.md](docs/hooks.md).
+1. Claude starts to edit `CLAUDE.md` or `AGENTS.md`.
+2. themis measures the result. A CLAUDE.md too long for the limit is sent back: Claude merges lines that say the same thing, or moves a long procedure to a doc and leaves a link.
+3. The new rules are checked, and Claude tells you what was flagged and why.
+4. The edit lands, and themis copies the file over its twin, so the two stay the same, byte for byte.
+
+Each new session starts with a check of both files. The full detail is in [docs/hooks.md](docs/hooks.md).
 
 ## Install
+
+In Claude Code:
 
 ```text
 /plugin marketplace add illien-dev/themis
@@ -55,108 +75,80 @@ Shell writes to rule files (`>`, `tee`, `sed -i`, `Set-Content` and the like) ar
 ```
 
 > [!IMPORTANT]
-> The hooks are Node scripts. They need Node.js 18 or later on `PATH`; nothing is built at install.
+> themis needs Node.js 18 or later on your `PATH`. Nothing is built at install.
 
-Then run `/themis:themis` once in each repository. It creates whichever of the two files is missing, or audits the ones you have.
+Then run `/themis:themis` once in each repository. It creates whichever of the two files is missing, or reviews the ones you have.
 
-<details><summary><b>Updates, a local clone, and coming from 1.x</b></summary>
+<details><summary><b>Updates</b></summary>
 
-- Updates: `/plugin marketplace update themis`, then `/plugin update themis@themis`. Auto-update is off by default for third-party marketplaces; turn it on in `/plugin`.
-- For one session from a local clone: `claude --plugin-dir <path-to-clone>`.
-- Version 2.0.0 removed five skills; the migration notes are in [CHANGELOG.md](CHANGELOG.md).
+Run `/plugin marketplace update themis`, then `/plugin update themis@themis`. Auto-update is off by default for third-party marketplaces (you can turn it on in `/plugin`).
 
 </details>
 
-## Use it
+## Use it: CLAUDE.md best practices, applied
 
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/audit-dark.svg">
   <img src="assets/readme/audit-light.svg" alt="In Claude Code, /themis:themis audit is typed. Each rule of CLAUDE.md gets a verdict: cut, cut, rewrite, move, keep. A card asks to apply the changes, Yes is clicked, the cut and moved rules are struck through, NEVER skip the tests becomes Don't skip the tests, and the card says 4 changes applied." width="100%">
 </picture></p>
 
-`/themis:themis [init | audit | sync]`. Claude also loads the skill by itself before it creates or edits a rule file.
+Type `/themis:themis audit` and every rule gets a verdict: keep, cut, move to a doc, or rewrite. Nothing changes until you say yes. `/themis:themis init` writes a new file from your project, and `/themis:themis sync` brings the two files back in line.
 
-| Mode | What it does |
-|---|---|
-| `init` | Reads the manifest, scripts, CI and a few source files, runs the test and build commands, and writes only the lines the model would get wrong without. |
-| `audit` | Marks every line keep, cut, move, rewrite or conflict, shows the table and the token estimate, then applies what you approve. |
-| *edit* | No argument: what the skill does when Claude changes a rule file during other work. It adds what was asked in the shortest form. |
-| `sync` | Brings a pair back to identical: creates the missing file, or shows the difference and asks which text is right. |
-
-It keeps commands nobody could guess, conventions that differ from the framework default, gotchas and pointers to docs. It cuts overviews, what the code already shows, generic advice and long procedures, which move to a doc.
-
-## Options
-
-They are the plugin's `userConfig` options, declared in `.claude-plugin/plugin.json`.
-
-| Option | Default | What it does |
-|---|---|---|
-| `claude_md_cap` | `2500` | Maximum estimated tokens for a rule file with its imports. `0` turns the cap off. |
-| `parity` | `true` | Copy edits between `CLAUDE.md` and `AGENTS.md` and report pairs that differ. |
-| `gate` | `report` | What to do with a flagged rule: `report` (tell Claude, do not interrupt), `ask` (you confirm) or `off`. |
-| `gate_paths` | `false` | Also flag a line such as "`src/x.ts`: parses the CSV" whose words all come from that file. |
-
-Every check of the gate, its verdicts, the accepted-rules file and the `gate.js` command line are in [docs/gate.md](docs/gate.md).
-
-## What was measured
-
-Headless sessions on `claude-opus-5-5`, three runs per cell, fresh repositories, from [RESULTS.md](RESULTS.md):
-
-| Case | Without themis | With themis |
-|---|---:|---:|
-| `init` writes a lean file with the real gotchas | 0/3 | 3/3 |
-| `audit` prunes a bloated file and fixes stale commands | 0/3 | 3/3 |
-| An addition near the cap stays under it | 0/3 | 3/3 |
-
-*Without themis* is the same request to plain Claude Code (`/init` for `init`). On 1,223 rules from 40 public repositories, the gate as shipped flags 81 rules for an interruption in `ask` mode, 84% of them rightly. That is precision: of all the redundant rules, it catches about one in five. The figure was measured after a fix, not blind, and the labels are not reviewed yet; the blind run and its caveats are in [RESULTS.md](RESULTS.md).
+The skill follows the usual CLAUDE.md best practices: it keeps commands nobody could guess, conventions that differ from the default, and known pitfalls. It cuts overviews, what the code already shows, and generic advice. Every mode and setting is in [docs/options.md](docs/options.md).
 
 ## Questions
 
-<details><summary><b>Which file does Claude Code read?</b></summary>
+<details><summary><b>Does it work?</b></summary>
 
-Since Claude Code v2.1.277, it reads `AGENTS.md` only when there is no `CLAUDE.md` or `CLAUDE.local.md`. With the pair themis keeps, it reads `CLAUDE.md`, and `AGENTS.md` is there for the other tools. Earlier versions never read `AGENTS.md`. Source: the [memory documentation](https://code.claude.com/docs/en/memory).
+In sessions on Claude Code with three runs per case, from [RESULTS.md](RESULTS.md):
+
+| Case | Without themis | With themis |
+|---|---:|---:|
+| `init` writes a short file with the real pitfalls | 0/3 | 3/3 |
+| `audit` prunes a long file and fixes stale commands | 0/3 | 3/3 |
+| An addition near the limit stays under it | 0/3 | 3/3 |
 
 </details>
 
 <details><summary><b>Are the rules loaded twice?</b></summary>
 
-Not by default. If you set **Project instructions** to `claude-md-and-agents-md` in `/config`, Claude Code loads both files, and the rules cost twice the tokens. Leave that setting on its default with themis.
+Not by default: with both files present, Claude Code reads `CLAUDE.md` only. If you set **Project instructions** to load both in `/config`, the rules cost twice the tokens, so leave that setting on its default.
 
 </details>
 
-<details><summary><b>Why two copies, not a symlink or an <code>@AGENTS.md</code> import?</b></summary>
+<details><summary><b>Why not a CLAUDE.md symlink to AGENTS.md?</b></summary>
 
-A tool that reads only one of the files gets the whole text, on every platform. A linked pair is left as it is and reported; `sync` offers to turn it into two copies.
+Two real copies work on every platform and in every tool, including the ones that do not follow links. A linked pair is left as it is and reported, and `/themis:themis sync` offers to turn it into two copies.
 
 </details>
 
 <details><summary><b>What if I edit one file in my editor?</b></summary>
 
-The hooks see only Claude's tool calls, so nothing stops you. The difference is reported at the next session start, or the next time Claude touches the files, and Claude asks you which text is right.
+Nothing stops you. The difference is reported at the next session start, or the next time Claude touches the files, and Claude asks you which text is right.
+
+</details>
+
+<details><summary><b>What about Cursor rules vs CLAUDE.md?</b></summary>
+
+themis does not touch Cursor rules. It manages `CLAUDE.md`, `AGENTS.md` and `CLAUDE.local.md` only, and leaves `.cursor/rules` as they are. Cursor reads `AGENTS.md`, so it still gets the same text.
+
+</details>
+
+<details><summary><b>Can I change the limit, or build it myself?</b></summary>
+
+The limit, the copying and the rule check are settings, listed in [docs/options.md](docs/options.md). Building and testing themis is covered in [docs/development.md](docs/development.md).
 
 </details>
 
 ## Limits
 
-- **The gate reads Node projects.** Its checks use `package.json`; in other repositories they find no evidence and keep the rule.
-- **English and Spanish.** The gate's phrase tables cover those two languages.
-- **The gate misses most redundant rules.** It catches about one in five; what it flags is usually right. Its numbers are provisional.
-- **The cap and parity work in any repository.** Only the gate depends on `package.json`.
-- **Only Claude's tool calls are blocked.** Changes from your editor, git, `cp` or `mv` are reported afterwards, not stopped.
+- **The rule check reads Node projects.** It looks for evidence in `package.json` (in other projects it finds none and keeps the rule). The size limit and the copying work in any repository.
+- **It misses most redundant rules.** It catches about one in five, and what it flags is usually right.
+- **English and Spanish.** Its phrase lists cover those two languages.
+- **Only Claude's edits are stopped.** Changes from your editor or from git are only reported after they happen.
 
 The full list, with the measurements behind it, is in [docs/gate.md](docs/gate.md#limits).
 
-## Development
-
-The tests need Node.js 22.18 or later, and the lint also covers `assets/`, so install there too:
-
-```bash
-npm ci && (cd assets/source && npm ci) && (cd assets/motion/source && npm ci)
-npm run check    # typecheck, lint, build and test, in that order
-```
-
-The hooks are strict TypeScript in `hooks/*.ts`, compiled to `hooks/dist/`, which is committed because Claude Code runs a plugin straight from its repository. CI fails when `hooks/dist/` does not match its source. To release, raise `version` in `.claude-plugin/plugin.json` and `package.json` and add a section to `CHANGELOG.md`; CI tags and publishes it once it reaches `main`.
-
 ## License
 
-MIT, see [LICENSE](LICENSE). The logo and pictures are described in [assets/README.md](assets/README.md).
+MIT, see [LICENSE](LICENSE). The logo and brand files are in [assets/brand/](assets/brand/README.md).

@@ -1,5 +1,5 @@
 {
-  "audience": "technical",
+  "audience": "general",
   "audience_confirmed": true,
   "sentence": "Anyone who keeps written rules for coding agents gets one short text that Claude Code and every other agent read the same, instead of two files that drift apart and grow.",
   "language": "en",
@@ -7,33 +7,49 @@
   "unfinished": [
     {
       "item": "the gate question whether recent models already follow a rule by default",
-      "source": "README.md:161",
+      "source": "docs/gate.md",
       "match": "model-default question",
       "decision": "drop"
     }
   ],
   "captures_agreed": false,
-  "backdrop": "grid still",
+  "backdrop": "grid drift",
   "hero": {
     "file": "assets/hero.src.svg",
     "shows": [
       "Claude Code session",
       "Edit of CLAUDE.md",
-      "PreToolUse checks",
+      "themis checks the edit",
       "CLAUDE.md",
       "AGENTS.md",
-      "PostToolUse copy",
-      "readers of each file"
+      "themis copies the rule"
     ]
   },
   "sections": [
     {
-      "heading": "What it does",
+      "heading": "What you get",
       "role": "features",
+      "docs": null,
+      "picture": {
+        "file": "assets/readme/features.src.svg",
+        "type": "drawn",
+        "claim": "themis gives you four things in one place: a size limit, a check on each new rule, a warning when the two files differ, and one command that writes or prunes them.",
+        "shows": [
+          "token meter at 1,840 of 2,500",
+          "new rule flagged as generic",
+          "warning that the two files differ",
+          "/themis:themis command",
+          "card naming the lit feature"
+        ]
+      }
+    },
+    {
+      "heading": "CLAUDE.md vs AGENTS.md",
+      "role": "compare",
       "docs": null
     },
     {
-      "heading": "How an edit goes through",
+      "heading": "How it works",
       "role": "how",
       "docs": "docs/hooks.md",
       "picture": {
@@ -55,9 +71,9 @@
       "docs": null
     },
     {
-      "heading": "Use it",
+      "heading": "Use it: CLAUDE.md best practices, applied",
       "role": "use",
-      "docs": null,
+      "docs": "docs/options.md",
       "picture": {
         "file": "assets/readme/audit.src.svg",
         "type": "drawn",
@@ -72,29 +88,14 @@
       }
     },
     {
-      "heading": "Options",
-      "role": "reference",
-      "docs": "docs/gate.md"
-    },
-    {
-      "heading": "What was measured",
-      "role": "results",
-      "docs": null
-    },
-    {
       "heading": "Questions",
       "role": "faq",
-      "docs": null
+      "docs": "docs/development.md"
     },
     {
       "heading": "Limits",
       "role": "limits",
       "docs": "docs/gate.md"
-    },
-    {
-      "heading": "Development",
-      "role": "develop",
-      "docs": null
     },
     {
       "heading": "License",
@@ -106,7 +107,7 @@
     "icons": {
       "family": "lucide",
       "variant": null,
-      "why": "2 px round-capped line icons match the even engraved line of the themis coin and sit well in a developer-tool scene"
+      "why": "2 px round-capped line icons match the even ring and bar of the themis Θ mark and sit well in a developer-tool scene"
     }
   }
 }

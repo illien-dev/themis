@@ -13,6 +13,10 @@
   "keywords": [
     "claude-md",
     "agents-md",
+    "sync claude.md and agents.md",
+    "claude.md best practices",
+    "claude-code-plugin",
+    "claude-code-hooks",
     "rules",
     "guardrails"
   ],
