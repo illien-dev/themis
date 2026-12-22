@@ -1,104 +1,176 @@
 {
   "picture:features.src.svg": {
-    "sha": "236f35fdc7c6328d",
+    "sha": "b9d1fea2c93dab31",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "A tool's features on one AGENTS.md: a size limit, a check on rules, a check on both files holding rules, and one command that writes or prunes.",
+    "why": "All four things were named with the right meaning, though the writing half of the command was read from the card and not seen happening."
   },
   "section:What you get": {
-    "sha": "edf6995494c7e711",
+    "sha": "1f1644ac3bc3ce19",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "Four things: a size limit, a check on new rules, a warning when both files hold rules, and one command that writes, audits or syncs them.",
+    "why": "The same four items were listed and each was explained correctly."
+  },
+  "picture:readers.src.svg": {
+    "sha": "dce4c7b4dfa16c8d",
+    "pass": true,
+    "answer": "The rules stay in AGENTS.md, CLAUDE.md only holds @AGENTS.md, other agents read the file directly, and both end with the same rules.",
+    "why": "Both routes and the shared result were understood; only the exact mechanism of the @ line was inferred from the motion."
+  },
+  "section:CLAUDE.md vs AGENTS.md": {
+    "sha": "b2a1f16e2d391031",
+    "pass": true,
+    "answer": "AGENTS.md holds the rules and other agents read it; CLAUDE.md holds one line that Claude Code replaces with those rules, so they are written once.",
+    "why": "It matches the claim in full, and the reader called it the clearest section."
+  },
+  "picture:clear.src.svg": {
+    "sha": "acda81744beb0c6d",
+    "pass": true,
+    "answer": "The vague word 'small' is flagged, Claude asks what counts as small, and the answer becomes a rule of at most 40 lines in AGENTS.md.",
+    "why": "The vague word, the question, the answer and the measurable rule were all understood in order."
+  },
+  "section:From a vague rule to a clear one": {
+    "sha": "6e5bf07b6ed45fbe",
+    "pass": true,
+    "answer": "A rule nobody can check makes Claude ask for the missing fact, and the answer goes into the rule, such as 40 lines in src/api/.",
+    "why": "Same substance; the doubt was only about when the question is asked."
   },
   "picture:cap.src.svg": {
-    "sha": "ebacefea69d6e9b1",
+    "sha": "de74686fef6232c9",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "An edit that takes AGENTS.md over 2,500 tokens is denied, then a condensed version with the release steps moved to a doc lands under the cap.",
+    "why": "The denial, the condensing and the accepted edit were understood; the move to the doc was inferred, but correctly."
   },
   "section:How it works": {
-    "sha": "f2cfcf719ee1866d",
+    "sha": "11f85d349d75e8fc",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "themis measures the edit, denies it past the limit, Claude merges lines or moves a procedure to a doc, and then the edit lands.",
+    "why": "It states the claim's full sequence, with the later checks added."
   },
   "picture:audit.src.svg": {
-    "sha": "d85dc0f240875015",
+    "sha": "e9bb9ed92fc0fcb2",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "/themis:themis audit labels each rule cut, rewrite, move or keep, and applies the changes only after a yes.",
+    "why": "Both the verdict for each rule and the need for a yes were understood."
   },
   "section:Use it: CLAUDE.md best practices, applied": {
-    "sha": "ad583869af71ed87",
+    "sha": "74bc84e97523ac7a",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "audit gives every rule a verdict (keep, cut, rewrite, move) and nothing changes until you say yes.",
+    "why": "It says the same as the claim."
   },
   "icon:hero.src.svg#1": {
-    "sha": "6cdfd2639b6f3c1a",
+    "sha": "fbe7ebc6d3194882",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "A check mark in a circle: done, passed or correct.",
+    "why": "'Passed' is the intended meaning and the judge was sure."
   },
   "icon:hero.src.svg#2": {
-    "sha": "fd37e5d6da90b518",
+    "sha": "d93fa90a26ea80cb",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "A check mark in a circle: done, passed or correct.",
+    "why": "'Passed' is the intended meaning and the judge was sure."
   },
   "icon:hero.src.svg#3": {
-    "sha": "52cb33ec10704595",
+    "sha": "116a91e977740275",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "A check mark in a circle: done, passed or correct.",
+    "why": "'Passed' is the intended meaning and the judge was sure."
   },
   "icon:hero.src.svg#4": {
-    "sha": "eacc81506741140a",
-    "pass": false,
-    "answer": "copy or duplicate, not sure",
-    "why": "graded by a fresh grader agent: read correctly but the blind judge was not sure"
+    "sha": "235afee959c2f3b9",
+    "pass": true,
+    "answer": "Two joined chain links: a link or a reference to something else.",
+    "why": "A link or reference is the relation the author meant between the two files."
   },
   "icon:features.src.svg#1": {
-    "sha": "e278cd0b063e1524",
-    "pass": false,
-    "answer": "gauge for a usage meter or limit, not sure",
-    "why": "graded by a fresh grader agent: read correctly but the blind judge was not sure"
+    "sha": "c0593d36322c4b81",
+    "pass": true,
+    "answer": "A ruler: measure, size or length.",
+    "why": "Size was named directly."
   },
   "icon:features.src.svg#2": {
-    "sha": "dbe10502a08c7d72",
+    "sha": "22cead2113098129",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "A question mark in a circle: a question or help.",
+    "why": "It was read as a question; that it concerns a rule can only come from the label beside it."
   },
   "icon:features.src.svg#3": {
-    "sha": "ced970e80cd8451d",
+    "sha": "56eabb3fa0e57623",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "A triangle with an exclamation mark: a warning.",
+    "why": "It was read as a warning; what it warns about can only come from the label beside it."
   },
   "icon:features.src.svg#4": {
-    "sha": "e4ec990cac2bc081",
+    "sha": "4cd1df9c53b5ef57",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "A terminal prompt: a command line, or run a command.",
+    "why": "A command is the intended meaning."
+  },
+  "icon:readers.src.svg#1": {
+    "sha": "ddc61e0df227efc0",
+    "pass": true,
+    "answer": "A robot head: a bot or an AI agent.",
+    "why": "An AI agent is the intended meaning."
+  },
+  "icon:readers.src.svg#2": {
+    "sha": "8ed8b73bb7f15cad",
+    "pass": true,
+    "answer": "A check mark in a circle on green: done, passed or correct.",
+    "why": "Close call: 'done' fits rules that have arrived, but receiving was not named for the icon alone."
+  },
+  "icon:readers.src.svg#3": {
+    "sha": "3cf820a62e3dec44",
+    "pass": true,
+    "answer": "A robot head: a bot or an AI agent.",
+    "why": "An AI agent is the intended meaning."
+  },
+  "icon:readers.src.svg#4": {
+    "sha": "160e5d9d841a7fe4",
+    "pass": true,
+    "answer": "A robot head: a bot or an AI agent.",
+    "why": "An AI agent is the intended meaning."
+  },
+  "icon:readers.src.svg#5": {
+    "sha": "c72c7329ed61784f",
+    "pass": true,
+    "answer": "A robot head: a bot or an AI agent.",
+    "why": "An AI agent is the intended meaning."
+  },
+  "icon:readers.src.svg#6": {
+    "sha": "5c620c1c929b859d",
+    "pass": true,
+    "answer": "A check mark in a circle on green: done, passed or correct.",
+    "why": "Close call: 'done' fits rules that have arrived, but receiving was not named for the icon alone."
+  },
+  "icon:clear.src.svg#1": {
+    "sha": "1ab9499f470774ee",
+    "pass": true,
+    "answer": "A question mark in a circle on green: a question or help.",
+    "why": "It was read as a question; that it concerns a rule can only come from the scene around it."
+  },
+  "icon:clear.src.svg#2": {
+    "sha": "738f242a57070a5b",
+    "pass": true,
+    "answer": "A check mark in a circle on green: done, passed or correct.",
+    "why": "'Correct' fits a rule that is now fine, though clarity itself was not named for the icon alone."
   },
   "icon:cap.src.svg#1": {
-    "sha": "aa4534f83254b73d",
+    "sha": "08d6f15892b3679c",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "A cross in a circle: rejected, failed, or close/cancel.",
+    "why": "'Rejected' was the first meaning given and is the same as denied."
   },
   "icon:cap.src.svg#2": {
-    "sha": "ab890dd1e5fc5fb5",
-    "pass": false,
-    "answer": "success or accepted, not sure",
-    "why": "graded by a fresh grader agent: read correctly but the blind judge was not sure"
+    "sha": "73abbb7537dfe7f1",
+    "pass": true,
+    "answer": "A check mark in a circle: done, passed or correct.",
+    "why": "'Passed' is the same in substance as an edit that is allowed."
   },
   "readme": {
-    "sha": "a4d4033fbe7227c2",
+    "sha": "415a843ab4201fd9",
     "pass": true,
-    "answer": "understood as meant",
-    "why": "graded by a fresh grader agent"
+    "answer": "A Claude Code plugin that keeps the rules in one short file with CLAUDE.md pointing to it, stops edits that make it too long, and has Claude ask about vague rules.",
+    "why": "Close call: one short shared text with checkable rules was understood, but the audience was read as people with more than one agent and drift between two files was left implicit."
   }
 }

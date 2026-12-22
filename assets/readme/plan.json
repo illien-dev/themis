@@ -1,9 +1,11 @@
 {
   "audience": "general",
   "audience_confirmed": true,
-  "sentence": "Anyone who keeps written rules for coding agents gets one short text that Claude Code and every other agent read the same, instead of two files that drift apart and grow.",
+  "sentence": "Anyone who keeps written rules for coding agents gets one short text that Claude Code and every other agent read the same, with rules clear enough to follow, instead of two files that drift apart and grow.",
   "language": "en",
-  "translations": ["README.es.md"],
+  "translations": [
+    "README.es.md"
+  ],
   "unfinished": [
     {
       "item": "the gate question whether recent models already follow a rule by default",
@@ -18,11 +20,11 @@
     "file": "assets/hero.src.svg",
     "shows": [
       "Claude Code session",
-      "Edit of CLAUDE.md",
+      "Edit of AGENTS.md",
       "themis checks the edit",
       "CLAUDE.md",
       "AGENTS.md",
-      "themis copies the rule"
+      "CLAUDE.md is one line that references it"
     ]
   },
   "sections": [
@@ -33,11 +35,11 @@
       "picture": {
         "file": "assets/readme/features.src.svg",
         "type": "drawn",
-        "claim": "themis gives you four things in one place: a size limit, a check on each new rule, a warning when the two files differ, and one command that writes or prunes them.",
+        "claim": "themis gives you four things in one place: a size limit, a check on each new rule, a warning when both files hold rules, and one command that writes or prunes them.",
         "shows": [
           "token meter at 1,840 of 2,500",
-          "new rule flagged as generic",
-          "warning that the two files differ",
+          "new rule asked how small",
+          "warning that both files hold rules",
           "/themis:themis command",
           "card naming the lit feature"
         ]
@@ -46,7 +48,37 @@
     {
       "heading": "CLAUDE.md vs AGENTS.md",
       "role": "compare",
-      "docs": null
+      "docs": "docs/hooks.md",
+      "picture": {
+        "file": "assets/readme/readers.src.svg",
+        "type": "drawn",
+        "claim": "The rules live in AGENTS.md; Claude Code gets them through the one line in CLAUDE.md, other agents read the file directly, and all of them end with the same rules.",
+        "shows": [
+          "three rules in the file",
+          "page going through the @AGENTS.md line",
+          "page going straight to the other agents",
+          "Claude Code card",
+          "other agents card",
+          "same rules received twice"
+        ]
+      }
+    },
+    {
+      "heading": "From a vague rule to a clear one",
+      "role": "demo",
+      "docs": "docs/gate.md",
+      "picture": {
+        "file": "assets/readme/clear.src.svg",
+        "type": "drawn",
+        "claim": "A rule with a vague word gets a question, and the answer turns it into a rule with a number anyone can check.",
+        "shows": [
+          "vague rule typed in the chat",
+          "note no-measure on the word small",
+          "question What counts as small?",
+          "answer with a number and a folder",
+          "clear rule landing in the file"
+        ]
+      }
     },
     {
       "heading": "How it works",
@@ -55,7 +87,7 @@
       "picture": {
         "file": "assets/readme/cap.src.svg",
         "type": "drawn",
-        "claim": "An edit that would take CLAUDE.md past the token cap is denied until lines are merged or moved to a doc, then it lands under the cap.",
+        "claim": "An edit that would take AGENTS.md past the token cap is denied until lines are merged or moved to a doc, then it lands under the cap.",
         "shows": [
           "token meter with the cap",
           "denied edit",
@@ -80,8 +112,8 @@
         "claim": "/themis:themis audit gives every rule a verdict and applies the changes only after you say yes.",
         "shows": [
           "/themis:themis audit typed",
-          "rules with verdict chips cut, rewrite, move, keep",
-          "Apply these changes? card",
+          "five rules with verdict chips cut, rewrite, move: hook, keep",
+          "Apply to AGENTS.md? card",
           "Yes clicked",
           "struck and rewritten rules"
         ]

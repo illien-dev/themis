@@ -1,0 +1,87 @@
+<!--palette
+bg         #121417 #F2F1EC
+panel      #1B1F24 #FBFAF6
+edge       #3A414A #C4C1B6
+line       #1C2025 #E3E1D9
+ink        #F2F1EC #16181C
+body       #C6C9C4 #33383D
+muted      #8E948F #5E645F
+accent     #4FB3A3 #0F6B5F
+soft       #183A34 #D2E7E1
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 448" role="img" aria-label="AGENTS.md guarda tres reglas. Una página sale por dos caminos: uno pasa por CLAUDE.md, cuya única línea es @AGENTS.md, y llega a Claude Code; el otro va directo a los demás agentes. Los dos acaban con las mismas reglas.">
+<style>
+/* 12 s  src    |==lit==|
+         top1      |--go--|
+         ref              |==lit==|
+         top2                    |--go--|
+         low          |------go---------|
+         got                             |in|=========|out| */
+@keyframes src{0%{opacity:0}3%,12%{opacity:1}18%,100%{opacity:0}}
+@keyframes top1{0%,6%{transform:translateX(0);opacity:0}8%{transform:translateX(0);opacity:1}18%{transform:translateX(104px);opacity:1}21%,100%{transform:translateX(104px);opacity:0}}
+@keyframes ref{0%,17%{opacity:0}21%,30%{opacity:1}36%,100%{opacity:0}}
+@keyframes top2{0%,28%{transform:translateX(0);opacity:0}30%{transform:translateX(0);opacity:1}42%{transform:translateX(120px);opacity:1}45%,100%{transform:translateX(120px);opacity:0}}
+@keyframes low{0%,12%{transform:translateX(0);opacity:0}14%{transform:translateX(0);opacity:1}42%{transform:translateX(460px);opacity:1}45%,100%{transform:translateX(460px);opacity:0}}
+@keyframes got{0%,43%{opacity:0;transform:translateX(-8px)}47%,94%{opacity:1;transform:translateX(0)}98%,100%{opacity:0;transform:translateX(0)}}
+.src{animation:src 12s ease-in-out infinite}
+.top1{animation:top1 12s cubic-bezier(.4,0,.2,1) infinite}
+.ref{animation:ref 12s ease-in-out infinite}
+.top2{animation:top2 12s cubic-bezier(.4,0,.2,1) infinite}
+.low{animation:low 12s cubic-bezier(.4,0,.2,1) infinite}
+.got{animation:got 12s cubic-bezier(0,0,.2,1) infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+@keyframes bd{to{transform:translate(40px,40px)}}
+.flow{animation:flow 1.2s linear infinite}
+.bd{animation:bd 9.43s linear infinite}
+</style>
+<rect width="1280" height="448" fill="$bg"/>
+<g id="backdrop" data-backdrop="grid drift"><defs><pattern id="bd-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 0H40M0 0V40" fill="none" stroke="$line" stroke-width="1"/></pattern></defs><rect x="-40" y="-40" width="1360" height="528" fill="url(#bd-grid)" class="bd"/></g>
+
+<text id="eyebrow" x="64" y="56" class="m" font-size="15" fill="$accent" letter-spacing="2">QUIÉN LEE QUÉ</text>
+<text id="title" x="64" y="108" class="b" font-size="42" fill="$ink">Dos nombres, las mismas reglas</text>
+<text id="sub" x="64" y="146" class="s" font-size="20" fill="$body">A Claude Code le llegan por una línea. Los demás abren el archivo.</text>
+
+<g id="stage">
+<!-- the file with the rules -->
+<rect x="64" y="180" width="380" height="244" rx="12" fill="$panel" stroke="$edge" stroke-width="1.5"/>
+<rect x="80" y="196" width="14" height="16" rx="3" fill="$accent"/>
+<text x="104" y="210" class="m" font-size="16" fill="$ink">AGENTS.md</text>
+<rect x="80" y="243" width="8" height="8" rx="2" fill="$accent"/><text x="100" y="253" class="m" font-size="16" fill="$ink">Dinero en céntimos enteros</text>
+<rect x="80" y="287" width="8" height="8" rx="2" fill="$accent"/><text x="100" y="297" class="m" font-size="16" fill="$ink">No edites src/generated/</text>
+<rect x="80" y="331" width="8" height="8" rx="2" fill="$accent"/><text x="100" y="341" class="m" font-size="16" fill="$ink">Handlers: 40 líneas máx.</text>
+<rect x="80" y="376" width="250" height="8" rx="4" fill="$edge"/><rect x="80" y="394" width="180" height="8" rx="4" fill="$edge"/>
+<g class="src" opacity="0"><rect x="64" y="180" width="380" height="244" rx="12" fill="none" stroke="$accent" stroke-width="2.5"/></g>
+<!-- top lane: through the reference -->
+<path class="flow" d="M456 238H550" fill="none" stroke="$muted" stroke-width="2" stroke-dasharray="8 16"/>
+<path d="M542 230l10 8-10 8" fill="none" stroke="$muted" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="560" y="184" width="228" height="108" rx="12" fill="$panel" stroke="$edge" stroke-width="1.5"/>
+<rect x="576" y="200" width="14" height="16" rx="3" fill="$accent"/>
+<text x="600" y="214" class="m" font-size="16" fill="$ink">CLAUDE.md</text>
+<rect class="ref" opacity="0" x="568" y="240" width="212" height="36" rx="8" fill="$soft"/>
+<text x="576" y="264" class="m" font-size="16" fill="$ink">@AGENTS.md</text>
+<path class="flow" d="M800 238H918" fill="none" stroke="$muted" stroke-width="2" stroke-dasharray="8 16"/>
+<path d="M910 230l10 8-10 8" fill="none" stroke="$muted" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+<!-- low lane: straight to the rules -->
+<path class="flow" d="M456 370H918" fill="none" stroke="$muted" stroke-width="2" stroke-dasharray="8 16"/>
+<path d="M910 362l10 8-10 8" fill="none" stroke="$muted" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="674" y="342" class="m" font-size="16" fill="$muted" text-anchor="middle">lectura directa</text>
+
+<!-- the readers -->
+<rect x="928" y="184" width="288" height="108" rx="14" fill="$panel" stroke="$edge" stroke-width="1.5"/>
+<text x="948" y="222" class="b" font-size="20" fill="$ink">Claude Code</text>
+<g data-asset="lucide:bot" data-icon="un agente de código" data-size="28" transform="translate(1168 200) scale(1.167)" fill="$ink"><g fill="none" stroke="$ink" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2m16 0h2m-7-1v2m-6-2v2"/></g></g>
+<rect x="944" y="242" width="256" height="36" rx="8" fill="none" stroke="$edge" stroke-width="1.5" stroke-dasharray="4 4"/>
+<g class="got"><rect x="944" y="242" width="256" height="36" rx="8" fill="$soft"/><g data-asset="lucide:circle-check" data-icon="reglas recibidas" data-size="24" transform="translate(956 248) scale(1)" fill="$accent"><g fill="none" stroke="$accent" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m16 9l-5.5 5.5L8 12"/></g></g><text x="990" y="266" class="m" font-size="16" fill="$ink">mismas reglas</text></g>
+<rect x="928" y="316" width="288" height="108" rx="14" fill="$panel" stroke="$edge" stroke-width="1.5"/>
+<text x="948" y="354" class="b" font-size="20" fill="$ink">Otros agentes</text>
+<g data-asset="lucide:bot" data-icon="un agente de código" data-size="28" transform="translate(1168 332) scale(1.167)" fill="$ink"><g fill="none" stroke="$ink" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2m16 0h2m-7-1v2m-6-2v2"/></g></g><g data-asset="lucide:bot" data-icon="un agente de código" data-size="28" transform="translate(1132 332) scale(1.167)" fill="$ink"><g fill="none" stroke="$ink" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2m16 0h2m-7-1v2m-6-2v2"/></g></g><g data-asset="lucide:bot" data-icon="un agente de código" data-size="28" transform="translate(1096 332) scale(1.167)" fill="$ink"><g fill="none" stroke="$ink" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2m16 0h2m-7-1v2m-6-2v2"/></g></g>
+<rect x="944" y="374" width="256" height="36" rx="8" fill="none" stroke="$edge" stroke-width="1.5" stroke-dasharray="4 4"/>
+<g class="got"><rect x="944" y="374" width="256" height="36" rx="8" fill="$soft"/><g data-asset="lucide:circle-check" data-icon="reglas recibidas" data-size="24" transform="translate(956 380) scale(1)" fill="$accent"><g fill="none" stroke="$accent" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m16 9l-5.5 5.5L8 12"/></g></g><text x="990" y="398" class="m" font-size="16" fill="$ink">mismas reglas</text></g>
+
+<!-- what travels -->
+<g transform="translate(444 222)"><g class="top1" opacity="0"><path d="M0 4a4 4 0 0 1 4-4H18L26 8V28a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4Z" fill="$accent"/><rect x="6" y="13" width="14" height="2" fill="$bg"/><rect x="6" y="19" width="14" height="2" fill="$bg"/><rect x="6" y="25" width="8" height="2" fill="$bg"/></g></g>
+<g transform="translate(792 222)"><g class="top2" opacity="0"><path d="M0 4a4 4 0 0 1 4-4H18L26 8V28a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4Z" fill="$accent"/><rect x="6" y="13" width="14" height="2" fill="$bg"/><rect x="6" y="19" width="14" height="2" fill="$bg"/><rect x="6" y="25" width="8" height="2" fill="$bg"/></g></g>
+<g transform="translate(452 354)"><g class="low" opacity="0"><path d="M0 4a4 4 0 0 1 4-4H18L26 8V28a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4Z" fill="$accent"/><rect x="6" y="13" width="14" height="2" fill="$bg"/><rect x="6" y="19" width="14" height="2" fill="$bg"/><rect x="6" y="25" width="8" height="2" fill="$bg"/></g></g>
+</g>
+</svg>

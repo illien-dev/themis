@@ -18,7 +18,7 @@ One file holds the rules and the other references it. themis no longer copies, c
 - The skill asks for the missing fact when it cannot think of a case that follows a rule and one that breaks it, and does not make one up.
 - A session that starts in a subdirectory is told to read the `AGENTS.md` above it. Claude Code leaves that reference unexpanded until you approve it, without a warning in headless sessions.
 - Notes on an edit that leaves rules in both files or in neither, adds a rule to the file with the reference, or removes the reference.
-- Session evals c24 (two copies become one text), c25 (vague rules) and c26 (a session in a subdirectory).
+- Session evals c24 (two copies become one text), c25 (vague rules), c26 (a session in a subdirectory) and c27 (a vague rule and its answer).
 
 ### Changed
 

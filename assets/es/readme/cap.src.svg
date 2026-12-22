@@ -76,7 +76,7 @@ soft       #183A34 #D2E7E1
 </g>
 <g class="under">
 <text x="560" y="340" class="b" font-size="26" fill="$accent">≈2470</text>
-<g data-asset="lucide:check-circle" data-icon="edición permitida" data-size="24" transform="translate(668 320) scale(1)" fill="$accent"><g fill="none" stroke="$accent" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11l3 3L22 4"/></g></g>
+<g data-asset="lucide:circle-check" data-icon="edición permitida" data-size="24" transform="translate(668 320) scale(1)" fill="$accent"><g fill="none" stroke="$accent" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m16 9l-5.5 5.5L8 12"/></g></g>
 <text x="702" y="339" class="s" font-size="20" fill="$ink">La edición entra bajo el tope</text>
 </g>
 
