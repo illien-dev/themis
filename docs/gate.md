@@ -17,11 +17,26 @@ A rule is a list item with its continuation lines, a paragraph, a numbered list 
 
 The reason codes of question 1 are `inferable-title`, `inferable-tree`, `inferable-tech`, `inferable-script`, `inferable-overview`, `inferable-stack`, `inferable-path` (only with `gate_paths` on) and, for a stack list with a version that disagrees with the manifest, `conflict` · `stale-version`.
 
-Everything else is `keep`. A `keep` can carry a note (no evidence found, no anchor in the repo, an absolute without a reason, or `unresolved-reference`); a note informs and never interrupts. `unresolved-reference` means the rule names a path or a `run` script that the repository does not have, and says which; the skill checks it and repairs the reference if it moved. Earlier builds of the gate gave such a rule the verdict `fix` · `dead-reference`; on two held-out corpora most of those rules were labelled keep, so it no longer interrupts. Rules accepted under the old verdict still load. A rule is kept when in doubt: a negation, a condition, a number or a word the tables do not know all count as information.
+Everything else is `keep`. A `keep` can carry a note: `no-evidence` (nothing in the repository backs it), `unresolved-reference`, or one of the four in [Rules nobody could check](#rules-nobody-could-check). A note informs and never interrupts. `unresolved-reference` means the rule names a path or a `run` script that the repository does not have, and says which; the skill checks it and repairs the reference if it moved. Earlier builds of the gate gave such a rule the verdict `fix` · `dead-reference`; on two held-out corpora most of those rules were labelled keep, so it no longer interrupts. Rules accepted under the old verdict still load. A rule is kept when in doubt: a negation, a condition, a number or a word the tables do not know all count as information.
 
 The path, stack, script and summary checks use the repository as their dictionary: a described path may only use words of its own path, of the first 32 KB of the file it names (or of the file names under a folder), and a closed list of neutral words and role nouns such as helpers or handlers; a script, words of its name and command; a summary, words of the manifest's description and the README's first paragraphs, every one of them. A "**dependency**: description" line is not judged, since nothing in the repository checks the description. On top of that each abstains on a closed list: a status word such as generated, legacy or internal; an effect verb such as applied, loaded, required, shared or used by; a pronoun, a quantifier, a second sentence or clause, a code span, and for scripts any word of deployment or data loss. In a repository with more than one `package.json` a described script is kept, since a sub-package may own it. Described paths are judged only with the `gate_paths` option (or `--paths`), because a description built from words of the file is not proof the file says it; a set of rules citing more than 40 distinct paths is not judged for paths at all. A stack list is kept when it names two tools of one kind or adds any word to a name ("Jest for unit tests, Vitest for integration").
 
 Negative rules ("don't use X") are never cut by question 1, and "use pnpm, not npm" is kept even with a `pnpm-lock.yaml`, because naming a tool that is not the default changes what the model does.
+
+## Rules nobody could check
+
+A model follows a rule more reliably when the rule says what following it looks like. Four fixed checks look for wording that does not, in English and Spanish, and name the words and what to ask for:
+
+| Note | What it finds | Example | What is missing |
+|---|---|---|---|
+| `no-measure` | an adjective is the only criterion | "Keep dependencies minimal" | a limit, a command or an example |
+| `open-effort` | an effort with no end | "Test your changes thoroughly" | which check, on what, and when it is done |
+| `no-signal` | a trigger the model cannot perceive: a clock, its token count, its own certainty | "If you are not sure, ask" | a fact it can see, such as a failing command |
+| `needs-enforcement` | an order to stop or to ask first | "Never deploy without explicit approval" | a permission rule, a hook or a CI check; the text alone does not hold it |
+
+They are notes on a rule that is kept. They never interrupt an edit and never mean the rule is wrong. A limit, a command, a name or an example in the rule settles the first; a command, a number or an example the second.
+
+The word lists see little. On the 2,722 rules of the two held-out corpora they gave 11 notes; read one by one, 10 were right and 1 debatable. The patterns were adjusted with those corpora in view, so that is not a blind result, and it says nothing about the vague rules they miss. That is why the skill does the larger part: for each new rule it thinks of one case that follows it and one that breaks it, and when it cannot without inventing a fact, it asks you for that fact.
 
 ## Modes
 
