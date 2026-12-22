@@ -49,7 +49,7 @@ function parseArgs(argv, allowed, valued = []) {
 // The verdict as JSON: the rule's place and text, then the verdict fields.
 const toJson = (v) => ({
     line: v.rule.line, kind: v.rule.kind, text: v.rule.text, verdict: v.verdict, code: v.code, question: v.question, evidence: v.evidence,
-    ...(v.target === undefined ? {} : { target: v.target }), notes: v.notes, ...(v.original === undefined ? {} : { original: v.original }),
+    ...(v.target === undefined ? {} : { target: v.target }), notes: v.notes, ...(v.findings === undefined ? {} : { findings: v.findings }), ...(v.original === undefined ? {} : { original: v.original }),
 });
 const out = (s) => { process.stdout.write(s.endsWith('\n') ? s : `${s}\n`); };
 function judgeText(markdown, facts, paths) {
@@ -173,15 +173,20 @@ function report(argv) {
         const wrong = results.filter((r) => !matches(r.c, r.got));
         const gaps = cases.filter((c) => c.gap !== undefined).length;
         const stale = staleVendor(PHRASES, new Date()); // the one place the gate reads the clock
+        const noted = {}; // determinacy notes: they interrupt nothing, so the metrics above leave them out
+        for (const r of results)
+            for (const f of r.got.findings ?? [])
+                noted[f.note] = (noted[f.note] ?? 0) + 1;
         if (args.flags.has('--json')) {
             out(JSON.stringify({
-                cases: cases.length, gaps, metrics: m,
+                cases: cases.length, gaps, metrics: m, determinacy: noted,
                 mismatches: wrong.map((r) => ({ id: r.c.id, expect: r.c.expect, code: r.c.code ?? null, got: r.got.verdict, gotCode: r.got.code })),
                 staleVendor: stale,
             }, null, 2));
             return;
         }
-        const lines = [formatMetrics(m, cases.length), `Known gaps (redundant rules kept): ${gaps}`];
+        const lines = [formatMetrics(m, cases.length), `Known gaps (redundant rules kept): ${gaps}`,
+            `Determinacy notes: ${Object.entries(noted).sort().map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`];
         if (wrong.length > 0) {
             lines.push(`Mismatches: ${wrong.length}`);
             const label = (verdict, code) => (code === undefined || code === null ? verdict : `${verdict} ${code}`);

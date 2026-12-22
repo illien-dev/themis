@@ -5,9 +5,10 @@ import { q5 } from "./checks/q5.js";
 import { q6 } from "./checks/q6.js";
 import { q7, unresolvedReference } from "./checks/q7.js";
 import { loadAccepted } from "./accepted.js";
+import { determinacy } from "./determinacy.js";
 import { onlyImports } from "./extract.js";
 import { TECH } from "./tables/alias.js";
-import { ABSOLUTE, citedPaths, citedScripts, hasAnchor, hasReason, mentionsAny, ruleHash, spans } from "./text.js";
+import { citedPaths, citedScripts, mentionsAny, ruleHash } from "./text.js";
 // Every spelling of every technology the alias table knows; one array so compiled matchers are reused.
 const TECH_NAMES = TECH.flatMap((t) => [t.name, ...t.aliases]);
 // The context of a judgement in the repository of `facts`: the rules its user accepted and the known names.
@@ -30,14 +31,7 @@ function mentionsKnownThing(rule, facts, ctx) {
 function notesFor(rule, facts, ctx) {
     if (rule.kind === 'heading' || onlyImports(rule.text))
         return [];
-    const notes = [];
-    if (!mentionsKnownThing(rule, facts, ctx))
-        notes.push('no-evidence');
-    if (!hasAnchor(rule.text, ctx.techNames))
-        notes.push('no-anchor');
-    if (ABSOLUTE.test(rule.text) && spans(rule.text).length === 0 && !hasReason(rule.text))
-        notes.push('absolute-no-reason');
-    return notes;
+    return mentionsKnownThing(rule, facts, ctx) ? [] : ['no-evidence'];
 }
 export function judge(rule, facts, ctx, checks = CHECKS) {
     const original = ctx.accepted.get(ruleHash(rule.text));
@@ -55,10 +49,10 @@ export function judge(rule, facts, ctx, checks = CHECKS) {
     }
     // A reference that does not resolve is the one note that carries evidence: which path or script it was.
     const unresolved = unresolvedReference(rule, facts);
-    const notes = notesFor(rule, facts, ctx);
-    return unresolved === null
-        ? { rule, verdict: 'keep', code: null, question: null, evidence: '', notes }
-        : { rule, verdict: 'keep', code: null, question: null, evidence: unresolved, notes: ['unresolved-reference', ...notes] };
+    const findings = determinacy(rule, ctx.techNames);
+    const notes = [...(unresolved === null ? [] : ['unresolved-reference']), ...findings.map((f) => f.note), ...notesFor(rule, facts, ctx)];
+    const kept = { rule, verdict: 'keep', code: null, question: null, evidence: unresolved ?? '', notes };
+    return findings.length === 0 ? kept : { ...kept, findings };
 }
 export function judgeAll(rules, facts, ctx) {
     let options = ctx.options;

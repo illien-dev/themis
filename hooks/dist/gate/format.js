@@ -1,12 +1,7 @@
 import { interrupts } from "./verdict.js";
 // What a user and a model read about the verdicts. Every function is pure and keeps the order it is given.
 const MAX_SNIPPET = 100;
-const NOTE_TEXT = {
-    'no-evidence': 'nothing in the repository backs it',
-    'no-anchor': 'nothing in it can be checked',
-    'absolute-no-reason': 'an absolute without a reason',
-    'unresolved-reference': 'a path or script that does not resolve',
-};
+const NOTE_TEXT = { 'no-evidence': 'nothing in the repository backs it', 'unresolved-reference': 'a path or script that does not resolve' };
 const clip = (line) => (line.length <= MAX_SNIPPET ? line : `${line.slice(0, MAX_SNIPPET - 1)}…`);
 // The first line of a rule, at most 100 characters: what the ask shows.
 export const firstLine = (text) => clip((text.split('\n')[0] ?? '').trim());
@@ -43,17 +38,30 @@ export function formatAsk(verdicts, fileName, mode) {
 function describe(note, v) {
     if (note === 'unresolved-reference' && v.evidence !== '')
         return `${note} (${v.evidence})`;
-    if (note !== 'accepted')
+    if (note === 'no-evidence' || note === 'unresolved-reference')
         return `${note} (${NOTE_TEXT[note]})`;
-    const o = v.original;
-    return o === undefined ? 'accepted' : `accepted (approved earlier despite ${o.verdict} · ${o.code})`;
+    if (note === 'accepted') {
+        const o = v.original;
+        return o === undefined ? 'accepted' : `accepted (approved earlier despite ${o.verdict} · ${o.code})`;
+    }
+    const f = v.findings?.find((x) => x.note === note);
+    return f === undefined ? note : `${note} ("${f.term}": ${f.ask})`;
 }
+const ASK_TRAILER = 'Ask the user for what is missing and do not invent it. These notes never mean the rule is wrong.';
 // '' when no rule carries a note.
 export function formatNotes(verdicts) {
     const lines = verdicts.filter((v) => v.notes.length > 0)
         .map((v) => `  "${snippet(v.rule.text)}": ${v.notes.map((n) => describe(n, v)).join(', ')}`);
-    return lines.length === 0 ? '' : ['themis: notes on rules kept as written:', ...lines].join('\n');
+    if (lines.length === 0)
+        return '';
+    const asks = verdicts.some((v) => v.findings !== undefined);
+    return ['themis: notes on rules kept as written:', ...lines, ...(asks ? [ASK_TRAILER] : [])].join('\n');
 }
+// The notes of a rule in the audit table: a determinacy note with the words it is about.
+const noteCell = (v) => v.notes.map((n) => {
+    const f = v.findings?.find((x) => x.note === n);
+    return f === undefined ? n : `${n} "${f.term}"`;
+}).join(', ');
 // A rule is covered when a check answered it, or it was kept with something in the repository behind it.
 // A reference checked and not found counts as answered, as it did when it was the verdict `fix`.
 export function coverage(verdicts) {
@@ -84,7 +92,7 @@ const cell = (s) => s.replace(/\r?\n/g, ' ').replaceAll('|', '\\|');
 export function formatAudit(verdicts) {
     const rows = verdicts.map((v) => `| ${[
         String(v.rule.line), snippet(v.rule.text), v.verdict, v.code ?? '', v.question === null ? '' : String(v.question),
-        withTarget(v), v.notes.join(', '),
+        withTarget(v), noteCell(v),
     ].map(cell).join(' | ')} |`);
     return [
         '| Line | Rule | Verdict | Code | Question | Evidence | Notes |',

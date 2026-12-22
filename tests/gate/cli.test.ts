@@ -65,7 +65,7 @@ test('check --json is parseable and has verdict, code, question, evidence, notes
   assert.deepEqual(list.map((v) => v['verdict']), ['cut', 'cut', 'keep', 'keep']);
   const kept = list[2];
   assert.ok(kept !== undefined);
-  assert.deepEqual(kept['notes'], ['no-evidence', 'no-anchor', 'absolute-no-reason']);
+  assert.deepEqual(kept['notes'], ['no-evidence']);
   assert.equal(kept['code'], null);
   const unresolved = list[3];
   assert.ok(unresolved !== undefined);

@@ -23,7 +23,7 @@ export interface Case {
 }
 
 const KINDS = new Set<string>(['keep', 'cut', 'move', 'rewrite', 'fix', 'conflict']);
-const NOTES = new Set<string>(['no-evidence', 'no-anchor', 'absolute-no-reason', 'unresolved-reference', 'accepted'] satisfies Note[]);
+const NOTES = new Set<string>(['no-evidence', 'unresolved-reference', 'accepted', 'no-measure', 'open-effort', 'no-signal', 'needs-enforcement'] satisfies Note[]);
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown): v is string => typeof v === 'string' && v !== '';
 

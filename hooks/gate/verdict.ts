@@ -5,9 +5,10 @@ import { q5 } from './checks/q5.ts';
 import { q6 } from './checks/q6.ts';
 import { q7, unresolvedReference } from './checks/q7.ts';
 import { loadAccepted } from './accepted.ts';
+import { determinacy } from './determinacy.ts';
 import { onlyImports } from './extract.ts';
 import { TECH } from './tables/alias.ts';
-import { ABSOLUTE, citedPaths, citedScripts, hasAnchor, hasReason, mentionsAny, ruleHash, spans } from './text.ts';
+import { citedPaths, citedScripts, mentionsAny, ruleHash } from './text.ts';
 import type { Facts } from './facts.ts';
 import type { Answer, Note, Rule, Verdict } from './types.ts';
 
@@ -59,11 +60,7 @@ function mentionsKnownThing(rule: Rule, facts: Facts, ctx: Context): boolean {
 
 function notesFor(rule: Rule, facts: Facts, ctx: Context): Note[] {
   if (rule.kind === 'heading' || onlyImports(rule.text)) return [];
-  const notes: Note[] = [];
-  if (!mentionsKnownThing(rule, facts, ctx)) notes.push('no-evidence');
-  if (!hasAnchor(rule.text, ctx.techNames)) notes.push('no-anchor');
-  if (ABSOLUTE.test(rule.text) && spans(rule.text).length === 0 && !hasReason(rule.text)) notes.push('absolute-no-reason');
-  return notes;
+  return mentionsKnownThing(rule, facts, ctx) ? [] : ['no-evidence'];
 }
 
 export function judge(rule: Rule, facts: Facts, ctx: Context, checks: readonly RegisteredCheck[] = CHECKS): Verdict {
@@ -81,10 +78,10 @@ export function judge(rule: Rule, facts: Facts, ctx: Context, checks: readonly R
   }
   // A reference that does not resolve is the one note that carries evidence: which path or script it was.
   const unresolved = unresolvedReference(rule, facts);
-  const notes = notesFor(rule, facts, ctx);
-  return unresolved === null
-    ? { rule, verdict: 'keep', code: null, question: null, evidence: '', notes }
-    : { rule, verdict: 'keep', code: null, question: null, evidence: unresolved, notes: ['unresolved-reference', ...notes] };
+  const findings = determinacy(rule, ctx.techNames);
+  const notes: Note[] = [...(unresolved === null ? [] : ['unresolved-reference' as const]), ...findings.map((f) => f.note), ...notesFor(rule, facts, ctx)];
+  const kept: Verdict = { rule, verdict: 'keep', code: null, question: null, evidence: unresolved ?? '', notes };
+  return findings.length === 0 ? kept : { ...kept, findings };
 }
 
 export function judgeAll(rules: readonly Rule[], facts: Facts, ctx: Context): Verdict[] {
