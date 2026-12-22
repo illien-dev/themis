@@ -4,7 +4,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { caseRule, CorpusRunner, type Case } from '../../hooks/gate/corpus.ts';
-import { parseRules } from '../../hooks/gate/extract.ts';
+import { determinacy } from '../../hooks/gate/determinacy.ts';
+import { onlyImports, parseRules } from '../../hooks/gate/extract.ts';
 import { readFacts, type Facts } from '../../hooks/gate/facts.ts';
 import { describedPath, describedScript, projectOverview, q1, stackList } from '../../hooks/gate/checks/q1.ts';
 import { q2 } from '../../hooks/gate/checks/q2.ts';
@@ -167,4 +168,21 @@ test('patterns stay linear on adversarial input', () => {
     ]) ask(t);
   });
   assert.ok(best(runs) < 2000, `${show(runs)} ms`);
+});
+
+test('a line of references is recognized in linear time', () => {
+  for (const h of [`${'@a'.repeat(10000)} b`, `${'@'.repeat(20000)} b`, `${'@a '.repeat(7000)}b`, `@a${' '.repeat(20000)}b`]) {
+    const runs = timed(() => { assert.equal(onlyImports(h), false); });
+    assert.ok(best(runs) < 100, `${h.slice(0, 20)}: ${show(runs)}`);
+  }
+});
+
+test('a long hostile rule goes through the determinacy patterns in under 100 ms', () => {
+  const hostile = ['keep a '.repeat(3000), 'test the '.repeat(2500), 'ask before '.repeat(2000), 'be very '.repeat(2500), `${'small, '.repeat(3000)}and`, 'a'.repeat(20000)];
+  for (const h of hostile) {
+    const [rule] = parseRules(`- ${h}`);
+    assert.ok(rule !== undefined);
+    const runs = timed(() => { determinacy(rule, ['React']); });
+    assert.ok(best(runs) < 100, `${h.slice(0, 20)}: ${show(runs)}`);
+  }
 });

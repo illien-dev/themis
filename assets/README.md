@@ -1,6 +1,6 @@
 # Brand assets
 
-A Greek coin with the blindfolded profile of Themis. The blindfold, in Aegean blue, is the only colour: she holds both rule files to the same text without looking at which one it is. The tagline is what the plugin keeps true: *Two files, one text.*
+A Greek coin with the blindfolded profile of Themis. The blindfold, in Aegean blue, is the only colour: she holds every agent to the same text without looking at which one it is. The tagline is what the plugin keeps true: *Two files, one text.*
 
 ## Files
 
@@ -11,7 +11,7 @@ A Greek coin with the blindfolded profile of Themis. The blindfold, in Aegean bl
 | `themis-dark.svg` / `.png` | The same lockup for dark backgrounds |
 | `themis-symbol.svg`, `themis-symbol-{512,180,32}.png` | Companion mark: the profile as a solid silhouette, for avatars and favicons |
 | `themis-social.svg` / `.png` | 1280 × 640 GitHub social preview. Upload it by hand in Settings → Social preview; GitHub has no API for it |
-| `motion/*-{light,dark}.gif` | README animations: `hero`, `parity`, `cap` |
+| `motion/*-{light,dark}.gif` | README animations of 2.x: `hero`, `parity`, `cap`. No page uses them; they show the copy that 3.0 removed |
 
 Every SVG is vector, with text converted to outlines so GitHub renders it without loading fonts. The PNGs are exported from the SVGs.
 

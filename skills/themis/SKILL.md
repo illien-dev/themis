@@ -1,76 +1,79 @@
 ---
 name: themis
-description: "CLAUDE.md and AGENTS.md: create (init), prune (audit), edit or sync them so they keep only what the model cannot infer from the repo, stay under the themis size cap, and hold identical text."
-when_to_use: "Use before creating or editing any CLAUDE.md, AGENTS.md or CLAUDE.local.md, including adding rules or conventions to one, when an edit to one is rejected for its size or because the two differ, and when themis reports that CLAUDE.md and AGENTS.md are not identical."
+description: "CLAUDE.md and AGENTS.md: create (init), prune (audit), edit or sync them so that one file holds the rules and the other references it, they keep only what the model cannot infer from the repo, and each rule is one somebody could check."
+when_to_use: "Use before creating or editing any CLAUDE.md, AGENTS.md or CLAUDE.local.md, including adding rules or conventions to one, when an edit to one is rejected for its size, and when themis reports that both files hold rules or that a reference between them is broken."
 argument-hint: "[init | audit | sync]"
 ---
 
 Mode: $ARGUMENTS
 - `init`, `audit` or `sync`: run that section below.
 - Anything else, or loaded by Claude in the middle of a task: run **edit**. Change only what was requested; do not audit the rest of the file.
-- Empty, invoked by the user: `sync` if themis reported a pair that is not identical, else `audit` if `CLAUDE.md`, `AGENTS.md` or `.claude/CLAUDE.md` exists, else `init`.
+- Empty, invoked by the user: `sync` if themis reported a pair, else `audit` if `CLAUDE.md`, `AGENTS.md` or `.claude/CLAUDE.md` exists, else `init`.
 
-Settings: cap `${user_config.claude_md_cap}`, gate `${user_config.gate}`, gate_paths `${user_config.gate_paths}`. A value still starting with `${` was never set: use cap 2500, gate `report`, gate_paths `false`.
+Settings: cap `${user_config.claude_md_cap}`, main_file `${user_config.main_file}`, gate `${user_config.gate}`, gate_paths `${user_config.gate_paths}`. A value still starting with `${` was never set: use cap 2500, main_file `AGENTS.md`, gate `report`, gate_paths `false`.
 
-The cap is in estimated tokens (characters ÷ 3.6), `@path` imports included; 0 means none. The themis hook rejects edits over it. `audit` and `check` print the `Tokens:` line the hook counts with; do not estimate by hand.
+The cap is in estimated tokens (characters ÷ 3.6), `@path` imports included; 0 means none. The hook rejects edits over it. Use the `Tokens:` line `audit` and `check` print; do not estimate by hand.
 
-## Two files, one text
+## One file with the rules
 
-`CLAUDE.md` and `AGENTS.md` in the same directory are two real files with the same bytes: no `@AGENTS.md` import, no symlink.
+main_file names the **main file**, the one with the text. The other only references it:
 
-- Edit **one** of the two. After each Edit or Write the themis hook copies that file over the other, and creates the other if it is missing. Do not repeat the edit on the second file.
-- When you finish, confirm the two are identical (`git diff --no-index --quiet CLAUDE.md AGENTS.md` exits 0). If not (the hooks are off), Write the same text to the other one.
-- Other tools read `@path` as plain text, so prefer a `path — when to read it` pointer to an import.
-- `CLAUDE.local.md` is personal and uncommitted and has no `AGENTS.md` counterpart: the cap applies, the copy does not. Neither does it apply in `~/.claude/`.
+- Main `AGENTS.md`: `CLAUDE.md` is the line `@AGENTS.md`. Lines only Claude Code needs may go under it.
+- Main `CLAUDE.md`: `AGENTS.md` is `@CLAUDE.md` and the line ``Read `CLAUDE.md` before any work: it holds the project rules.`` Codex, Kimi, opencode, Zed, Cline and Roo Code do not expand `@path`: tell the user.
+- Write a rule in the main file even if the user names the other one, and say where it went.
+- With only one of the two, edit that one and create nothing, except in init and sync.
+- `CLAUDE.local.md` and `~/.claude/` have no pair. With main_file `off`, edit the file the user names and leave the other alone.
+
+## A rule somebody could check
+
+For each new rule, think of one case that follows it and one that breaks it, both visible in a diff, a command's output or a reply. If you need a number, command, name or example the user did not give, the rule lacks that fact. **Ask for it**, one short question per rule; a value you suggest is a proposal, never written as theirs. If nobody can answer, write the rule as given and end with the questions.
+
+These gate notes on a `keep` point to the same thing:
+- `no-measure`: ask for a limit, a command or an example.
+- `open-effort`: ask which check, on what, and when it is done.
+- `no-signal`: the model cannot sense that (time, tokens, its own certainty). Ask for a fact it can see, such as a failing command.
+- `needs-enforcement`: text alone does not hold it. Write it, and offer a permission rule, hook or CI check.
 
 ## The gate
 
-`node ${CLAUDE_PLUGIN_ROOT}/hooks/dist/gate.js` judges each rule with fixed checks. Its verdict is the criterion. In audit and init add no cuts of your own: what the gate keeps, stays.
+`node ${CLAUDE_PLUGIN_ROOT}/hooks/dist/gate.js` judges each rule with fixed checks. In audit and init add no cuts of your own: what the gate keeps, stays.
 
-To check new lines, Write them to a file in the system temp directory, not the repository, and run `node ${CLAUDE_PLUGIN_ROOT}/hooks/dist/gate.js check --rules <temp file> --file <target>`. Add `--paths` to `check` and `audit` if gate_paths is `true`.
+To check new lines, Write them to a file in the system temp directory, not the repository, and run `node ${CLAUDE_PLUGIN_ROOT}/hooks/dist/gate.js check --rules <temp file> --file <main file>`. Add `--paths` to `check` and `audit` if gate_paths is `true`.
 
-Verdicts: `keep`, `cut` (redundant, already enforced, or generic), `move` (belongs in a hook, `permissions.deny`, or a doc or skill plus a pointer), `rewrite` (drop the emphasis), `conflict` (contradicts the repo's configuration). Notes on a `keep` are information, not a reason to drop it.
-
-The gate leaves a rule alone when in doubt: a `keep` with `no-evidence` means no check applied, not approval. Pass any `Not judged:` or `No package.json found` line on to the user, and never call a file clean because the gate kept its rules.
+A `keep` with `no-evidence` means no check applied, not approval. Pass any `Not judged:` or `No package.json found` line on to the user, and never call a file clean because the gate kept its rules.
 
 ## init
 
 1. Read the manifest, scripts, CI and lint config, README and some source.
 2. Run the cheap test and build commands to confirm they work.
-3. Draft the lines the model would get wrong without: unguessable commands, non-default conventions, gotchas, repo etiquette, `path — when to read it` pointers. No project heading; `##` only for several lines of one kind. Check the draft with `check` (**The gate**) before showing it, and apply the verdicts as in **edit**.
-4. Show the draft with the size `check` printed, then write `CLAUDE.md`. Check `AGENTS.md` now exists with the same text.
+3. Draft the lines the model would get wrong without: unguessable commands, non-default conventions, gotchas, repo etiquette, `path — when to read it` pointers. No project heading; `##` only for several lines of one kind. Run `check` on the draft and apply the verdicts as in **edit**.
+4. Show the draft with its size, then write the main file and the reference.
 
 ## edit
 
-1. Read the target file and its `@imports`. If `CLAUDE.md` and `AGENTS.md` differ, stop and run **sync** first.
-2. Write each new line in the shortest form that keeps its meaning, and check them with `check` (**The gate**). Handle each verdict:
-   - `keep`: write it. With `unresolved-reference`, first find the path or script the rule meant: if it moved or was renamed, use the right one; if it may exist later or you cannot tell, write it as given and tell the user which reference did not resolve.
-   - `cut`: do not write it. Tell the user in one line the verdict, reason and evidence. Write it as given only if the user insists; with gate `ask` themis then asks them to confirm.
-   - `move`: do not write it here; offer the destination the gate names and use it if the user agrees.
-   - `rewrite`: drop the capitalised emphasis, keep the meaning, then write it.
-   - `conflict`: do not pick a side. Show the user both and ask which is right.
-3. Add the two numbers of `check`'s `Tokens:` line. If the result would pass the cap, make room without asking: merge lines that repeat one pattern or condense others, keeping their meaning, and say what you changed. Stop and propose `/themis:themis audit` only if meaning would be lost.
+1. Read both files and their `@imports`. If they hold different text, stop and run **sync** first. If they hold the same text, make the change in the main file, turn the other into the reference and say so.
+2. Write each new line in the shortest form that keeps its meaning, see that **somebody could check it**, and run `check`:
+   - `keep`: write it. With `unresolved-reference`, find the path or script the rule meant: if it moved, use the right one; if you cannot tell, write it as given and tell the user what did not resolve.
+   - `cut` (redundant, already enforced or generic): do not write it. Tell the user the reason and evidence in one line. Write it only if they insist.
+   - `move`: do not write it here; offer the destination the gate names.
+   - `rewrite`: drop the capitalised emphasis, keep the meaning, write it.
+   - `conflict` with the repo's configuration: show the user both sides and ask which is right.
+3. Add the two numbers of the `Tokens:` line. If the result would pass the cap, make room without asking: merge or condense lines, keeping their meaning, and say what you changed. Propose `/themis:themis audit` only if meaning would be lost.
 
 ## audit
 
-1. Read `CLAUDE.md`, `AGENTS.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`, `.claude/rules/*.md` and every `@import`. If a pair is not identical, run **sync** on it first.
-2. Run `node ${CLAUDE_PLUGIN_ROOT}/hooks/dist/gate.js audit <file> --prune` once for each file (once for an identical pair) and show the table and the lines under it. `--prune` only drops approvals of rules that are gone. Do not re-check by hand what the table covers.
-3. Once the user approves, apply the verdicts. Leave rules marked `accepted` alone.
-   - `cut`: remove the line.
-   - `move`: put it at the destination the gate names; leave a one-line pointer if useful.
-   - `keep` with `unresolved-reference`: repair the reference in place if it moved (as in **edit**); else leave the line and tell the user.
-   - `rewrite`: rewrite in place, no emphasis.
-   - `conflict`: show both sides and ask; change nothing until the user answers.
-
-   Remove headings whose section is left empty.
-4. Run `audit` again and report the new `Tokens:` line.
+1. Read `CLAUDE.md`, `AGENTS.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`, `.claude/rules/*.md` and every `@import`. If both files of a pair hold text, run **sync** first.
+2. Run `node ${CLAUDE_PLUGIN_ROOT}/hooks/dist/gate.js audit <file> --prune` on each file with rules and show the table and the lines under it. Do not re-check by hand what it covers.
+3. Name at most 10 kept rules nobody could check, those with a note first, each with its question.
+4. Once the user approves, apply the verdicts as in **edit**: remove a `cut`; put a `move` where the gate says and leave a pointer if useful; `rewrite` and repair in place. Leave rules marked `accepted` alone. Remove headings left empty.
+5. Run `audit` again and report the new `Tokens:` line.
 
 ## sync
 
-For each directory that has a `CLAUDE.md` or an `AGENTS.md`:
+For each directory with a `CLAUDE.md` or an `AGENTS.md`, Write the main file first and the reference second:
 
-- **Only one exists.** Create the other with Write, with exactly the same text.
-- **Both exist and differ.** You do not know which is right. Show the lines only each file has (`git diff --no-index CLAUDE.md AGENTS.md`, `git log -1` on each), then ask the user: keep `CLAUDE.md`'s text, keep `AGENTS.md`'s, or merge (show the merged text). Never choose for them, even if one looks newer, nor make them match with the shell. If nobody can answer, leave both as they are and end with the question. Then Write the agreed text to one of the two; Edit is rejected while they differ, and the Write asks the user to confirm.
-- **One imports or symlinks the other.** That keeps them in step but they are not two copies. Say so and ask whether to convert; if yes, Write the full text to the file that held only the import (for a symlink, the user removes the link first: Write does not go through one).
-
-Finish by confirming each pair matches.
+- **One file, or the same text twice.** Leave the text in the main file and only the reference in the other.
+- **Different text.** You do not know which is right. Show the lines only each has (`git diff --no-index CLAUDE.md AGENTS.md`, `git log -1` on each) and ask: keep one, or merge (show the result). Never choose, even if one looks newer. If nobody can answer, change nothing and end with the question.
+- **A reference to a missing file.** Look for its text in `git log`; ask before restoring it.
+- **The reference points the other way from main_file.** Say which tools get no rules and ask whether to swap.
+- **A symlink.** It is one file already: leave it.

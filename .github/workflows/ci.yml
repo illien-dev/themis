@@ -46,13 +46,13 @@ jobs:
         run: |
           node -e 'console.log(JSON.stringify({ tool_name: "Write", tool_input: { file_path: "AGENTS.md", content: "x".repeat(10000) }, cwd: process.cwd() }))' \
             | node hooks/dist/pre-tool.js | grep -q '"permissionDecision":"deny"'
-      - name: A pair that differs is reported at session start
+      - name: Two files with rules are reported at session start
         run: |
           dir="$(mktemp -d)"
           echo one > "$dir/AGENTS.md"
           echo two > "$dir/CLAUDE.md"
           node -e 'console.log(JSON.stringify({ hook_event_name: "SessionStart", cwd: process.argv[1] }))' "$dir" \
-            | node hooks/dist/parity.js | grep -q 'differ: '
+            | node hooks/dist/session-start.js | grep -q 'different rules: '
       - name: The rule gate cuts generic advice outside a repository
         run: |
           dir="$(mktemp -d)"

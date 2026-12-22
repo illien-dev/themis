@@ -1,6 +1,8 @@
 // No check gives `fix` any more (see RETIRED_CODES); rules accepted under it still load.
 export type VerdictKind = 'keep' | 'cut' | 'move' | 'rewrite' | 'fix' | 'conflict';
-export type Note = 'no-evidence' | 'no-anchor' | 'absolute-no-reason' | 'unresolved-reference' | 'accepted';
+// Why nobody could tell whether a rule was followed, or why the text alone will not hold it.
+export type DeterminacyNote = 'no-measure' | 'open-effort' | 'no-signal' | 'needs-enforcement';
+export type Note = 'no-evidence' | 'unresolved-reference' | 'accepted' | DeterminacyNote;
 export type RuleKind = 'heading' | 'item' | 'paragraph' | 'steps' | 'code';
 
 // Every reason code, by question.
@@ -32,6 +34,12 @@ export interface Answer {
   readonly target?: string; // suggested destination on a move
 }
 
+export interface Finding {
+  readonly note: DeterminacyNote;
+  readonly term: string; // the words of the rule
+  readonly ask: string; // what is missing
+}
+
 export interface Verdict {
   readonly rule: Rule;
   readonly verdict: VerdictKind;
@@ -40,5 +48,6 @@ export interface Verdict {
   readonly evidence: string; // on a kept rule, what the unresolved-reference note found
   readonly target?: string; // where a move should go, copied from the answer
   readonly notes: readonly Note[];
+  readonly findings?: readonly Finding[]; // one for each determinacy note
   readonly original?: Answer; // present with the accepted note
 }

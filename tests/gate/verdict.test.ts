@@ -51,10 +51,7 @@ test('ruleHash ignores the list marker and spacing', () => {
 
 test('no check answers: keep with notes', () => {
   const v = judge(rule('- All money values are integer cents; never floats.'), facts, ctx, []);
-  assert.equal(v.verdict, 'keep'); assert.deepEqual([...v.notes].sort(), ['absolute-no-reason', 'no-anchor', 'no-evidence']);
-});
-test('a reason clears absolute-no-reason', () => {
-  assert.ok(!judge(rule('- Never use floats for money because they lose cents.'), facts, ctx, []).notes.includes('absolute-no-reason'));
+  assert.equal(v.verdict, 'keep'); assert.deepEqual(v.notes, ['no-evidence']);
 });
 test('a known technology, an existing script or an existing path clears no-evidence', () => {
   assert.ok(!judge(rule('- Handlers use Express.'), facts, ctx, []).notes.includes('no-evidence'));

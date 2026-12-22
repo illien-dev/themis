@@ -1,8 +1,8 @@
 {
   "name": "themis",
   "displayName": "themis",
-  "version": "2.3.0",
-  "description": "Manages CLAUDE.md and AGENTS.md: one skill to create, prune and edit them, and hooks that cap their size and keep the two files identical.",
+  "version": "3.0.0",
+  "description": "Manages CLAUDE.md and AGENTS.md: one file with the rules and one that references it, a cap on its size, and a check on every new rule.",
   "author": {
     "name": "jjimenezc",
     "url": "https://github.com/illien-dev"
@@ -28,11 +28,11 @@
       "default": 2500,
       "min": 0
     },
-    "parity": {
-      "type": "boolean",
-      "title": "Keep CLAUDE.md and AGENTS.md identical",
-      "description": "Copy every edit of CLAUDE.md or AGENTS.md to the other file in the same directory, and report pairs that differ. Turn off to manage only one of the two.",
-      "default": true
+    "main_file": {
+      "type": "string",
+      "title": "File that holds the rules",
+      "description": "Which of CLAUDE.md and AGENTS.md holds the text; the other only references it. AGENTS.md works in every tool. With CLAUDE.md, tools that do not expand @path (Codex, Kimi, opencode, Zed, Cline) get no rules. off: themis does not look at the pair.",
+      "default": "AGENTS.md"
     },
     "gate": {
       "type": "string",

@@ -7,7 +7,7 @@ import { parseRules } from "./extract.js";
 import { readFacts } from "./facts.js";
 import { contextFor, judgeAll } from "./verdict.js";
 const KINDS = new Set(['keep', 'cut', 'move', 'rewrite', 'fix', 'conflict']);
-const NOTES = new Set(['no-evidence', 'no-anchor', 'absolute-no-reason', 'unresolved-reference', 'accepted']);
+const NOTES = new Set(['no-evidence', 'unresolved-reference', 'accepted', 'no-measure', 'open-effort', 'no-signal', 'needs-enforcement']);
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v) => typeof v === 'string' && v !== '';
 // The cases of a corpus; throws with the line number of the first invalid one.

@@ -7,12 +7,7 @@ import type { Note, Verdict, VerdictKind } from './types.ts';
 
 const MAX_SNIPPET = 100;
 
-const NOTE_TEXT: Readonly<Record<Exclude<Note, 'accepted'>, string>> = {
-  'no-evidence': 'nothing in the repository backs it',
-  'no-anchor': 'nothing in it can be checked',
-  'absolute-no-reason': 'an absolute without a reason',
-  'unresolved-reference': 'a path or script that does not resolve',
-};
+const NOTE_TEXT = { 'no-evidence': 'nothing in the repository backs it', 'unresolved-reference': 'a path or script that does not resolve' } as const;
 
 const clip = (line: string): string => (line.length <= MAX_SNIPPET ? line : `${line.slice(0, MAX_SNIPPET - 1)}…`);
 
@@ -54,17 +49,31 @@ export function formatAsk(verdicts: readonly Verdict[], fileName: string, mode: 
 
 function describe(note: Note, v: Verdict): string {
   if (note === 'unresolved-reference' && v.evidence !== '') return `${note} (${v.evidence})`;
-  if (note !== 'accepted') return `${note} (${NOTE_TEXT[note]})`;
-  const o = v.original;
-  return o === undefined ? 'accepted' : `accepted (approved earlier despite ${o.verdict} · ${o.code})`;
+  if (note === 'no-evidence' || note === 'unresolved-reference') return `${note} (${NOTE_TEXT[note]})`;
+  if (note === 'accepted') {
+    const o = v.original;
+    return o === undefined ? 'accepted' : `accepted (approved earlier despite ${o.verdict} · ${o.code})`;
+  }
+  const f = v.findings?.find((x) => x.note === note);
+  return f === undefined ? note : `${note} ("${f.term}": ${f.ask})`;
 }
+
+const ASK_TRAILER = 'Ask the user for what is missing and do not invent it. These notes never mean the rule is wrong.';
 
 // '' when no rule carries a note.
 export function formatNotes(verdicts: readonly Verdict[]): string {
   const lines = verdicts.filter((v) => v.notes.length > 0)
     .map((v) => `  "${snippet(v.rule.text)}": ${v.notes.map((n) => describe(n, v)).join(', ')}`);
-  return lines.length === 0 ? '' : ['themis: notes on rules kept as written:', ...lines].join('\n');
+  if (lines.length === 0) return '';
+  const asks = verdicts.some((v) => v.findings !== undefined);
+  return ['themis: notes on rules kept as written:', ...lines, ...(asks ? [ASK_TRAILER] : [])].join('\n');
 }
+
+// The notes of a rule in the audit table: a determinacy note with the words it is about.
+const noteCell = (v: Verdict): string => v.notes.map((n) => {
+  const f = v.findings?.find((x) => x.note === n);
+  return f === undefined ? n : `${n} "${f.term}"`;
+}).join(', ');
 
 // A rule is covered when a check answered it, or it was kept with something in the repository behind it.
 // A reference checked and not found counts as answered, as it did when it was the verdict `fix`.
@@ -101,7 +110,7 @@ const cell = (s: string): string => s.replace(/\r?\n/g, ' ').replaceAll('|', '\\
 export function formatAudit(verdicts: readonly Verdict[]): string {
   const rows = verdicts.map((v) => `| ${[
     String(v.rule.line), snippet(v.rule.text), v.verdict, v.code ?? '', v.question === null ? '' : String(v.question),
-    withTarget(v), v.notes.join(', '),
+    withTarget(v), noteCell(v),
   ].map(cell).join(' | ')} |`);
   return [
     '| Line | Rule | Verdict | Code | Question | Evidence | Notes |',

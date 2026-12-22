@@ -1,19 +1,18 @@
-// PreToolUse: keep every CLAUDE.md / CLAUDE.local.md / AGENTS.md under a token cap, imports included,
-// and refuse an edit that would hide a difference between CLAUDE.md and AGENTS.md.
-import { readFileSync, existsSync } from 'node:fs';
+// PreToolUse: keep every CLAUDE.md / CLAUDE.local.md / AGENTS.md under a token cap, imports included, run
+// the rule gate on what an edit adds, and tell Claude when an edit leaves rules in both CLAUDE.md and AGENTS.md.
 import { basename, resolve } from 'node:path';
-import { run, emit, option, gatePaths, read, tokenCount, RULE_FILE, writesRuleFile, twinOf, pairState } from "./lib.js";
+import { run, emit, option, gatePaths, read, tokenCount, RULE_FILE, writesRuleFile } from "./lib.js";
+import { editNote, onlyMoves, siblingOf } from "./pair.js";
 import { newRules } from "./gate/extract.js";
 import { readFacts } from "./gate/facts.js";
 import { formatAsk, formatNotes } from "./gate/format.js";
 import { clearPending, pendingKey, writePending } from "./gate/accepted.js";
 import { ruleHash } from "./gate/text.js";
 import { contextFor, interrupts, judgeAll } from "./gate/verdict.js";
-function decide(permissionDecision, reason) {
-    emit({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision, permissionDecisionReason: reason } });
+function deny(permissionDecisionReason) {
+    emit({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason } });
     return true;
 }
-const deny = (reason) => decide('deny', reason);
 function applyEdits(file, input) {
     if (input.content !== undefined)
         return input.content; // Write
@@ -30,35 +29,16 @@ function checkCap(file, toolInput) {
     const cap = Number(option('claude_md_cap', '2500'));
     if (!cap)
         return false;
-    const { own, imported, total } = tokenCount(file, applyEdits(file, toolInput));
-    if (total <= cap)
-        return false;
+    const after = applyEdits(file, toolInput);
+    const { own, imported, total } = tokenCount(file, after);
+    if (total <= cap || onlyMoves(file, after))
+        return false; // a file already over the cap can still become one text and a reference
     const before = read(file);
     if (before !== null && total < tokenCount(file, before).total)
         return false; // shrinking is allowed
     return deny(`${basename(file)} would be ~${total} tokens (${own} own + ${imported} imported); the cap is ${cap}. ` +
         'Make room instead of growing it: merge or drop lines the model would follow anyway, or move procedures into a skill or doc referenced by path. ' +
         'Load the themis:themis skill and follow its edit section.');
-}
-// The copy that follows an edit (parity.ts) is only safe when the two files matched before it.
-function checkParity(file, tool, toolInput) {
-    const twin = twinOf(file);
-    if (!twin)
-        return false;
-    const [name, other] = [basename(file), basename(twin)];
-    const state = pairState(file, twin);
-    if (state === 'missing' && !existsSync(file) && !Buffer.from(applyEdits(file, toolInput)).equals(readFileSync(twin))) {
-        return deny(`${other} exists next to it and the two must be identical, so ${name} can only be created as an exact copy of ${other}. ` +
-            `To change the rules, edit ${other}: themis copies every edit to the other file.`);
-    }
-    if (state !== 'differ')
-        return false;
-    const differ = `${name} and ${other} in this directory are meant to be identical and already differ, by a change themis did not make.`;
-    if (tool === 'Write') {
-        return decide('ask', `${differ} Writing ${name} replaces both files with this text and discards whatever only ${other} has. Approve only if this is the text you want in both.`);
-    }
-    return deny(`${differ} Do not pick a version yourself: show the user how they differ and ask which text is right ` +
-        '(load the themis:themis skill, sync section). Then Write the agreed full text to one of them; themis copies it to the other.');
 }
 // Hook input fields checked against https://code.claude.com/docs/en/hooks on 2026-11-12: `session_id` and
 // `permission_mode` are common to every event; `agent_id` is present when the hook fires inside a subagent.
@@ -71,43 +51,50 @@ function effectiveMode(input) {
     const cannotPrompt = input.permission_mode === 'dontAsk' || input.permission_mode === 'bypassPermissions' || input.agent_id !== undefined;
     return mode === 'ask' && !cannotPrompt ? 'ask' : 'report';
 }
-function checkGate(input, file) {
+const SILENT = { ask: null, notes: [] };
+function checkGate(input, file, after) {
     const mode = effectiveMode(input);
     if (mode === 'off')
-        return;
-    const added = newRules(read(file), applyEdits(file, input.tool_input));
+        return SILENT;
+    // A rule the other file of the pair already has is moved, not new.
+    const sibling = siblingOf(file);
+    const elsewhere = new Set(newRules(sibling === null ? null : read(sibling), after).map((r) => r.text));
+    const added = newRules(read(file), after).filter((r) => elsewhere.has(r.text));
     if (added.length === 0)
-        return;
+        return SILENT;
     const facts = readFacts(file);
     const verdicts = judgeAll(added, facts, contextFor(facts, { paths: gatePaths() }));
     const name = basename(file);
     const flagged = verdicts.filter(interrupts);
-    const notes = formatNotes(verdicts);
-    if (flagged.length === 0) {
-        if (notes)
-            emit({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: notes } });
-        return;
+    const notes = [formatNotes(verdicts)].filter((n) => n !== '');
+    if (flagged.length === 0)
+        return { ask: null, notes };
+    if (mode === 'report')
+        return { ask: null, notes: [formatAsk(verdicts, name, 'report'), ...notes] };
+    // Only an ask of the gate leaves something for PostToolUse to record. The message is built first, so
+    // nothing is left pending if building it fails and no prompt is shown. The user reads the ask; the notes
+    // on kept rules are for Claude, which receives additionalContext with any decision but defer.
+    const ask = formatAsk(verdicts, name, 'ask');
+    writePending(pendingKey(input.session_id ?? '', file), flagged.map((v) => ruleHash(v.rule.text)));
+    return { ask, notes };
+}
+// A check that fails never gets in the way of an edit.
+function quietly(fallback, f) {
+    try {
+        return f();
     }
-    if (mode === 'ask') {
-        // Only an ask of the gate leaves something for PostToolUse to record. The message is built first, so
-        // nothing is left pending if building it fails and no prompt is shown. The user reads the ask; the notes
-        // on kept rules are for Claude, which receives additionalContext with any decision but defer.
-        const message = formatAsk(verdicts, name, 'ask');
-        writePending(pendingKey(input.session_id ?? '', file), flagged.map((v) => ruleHash(v.rule.text)));
-        emit({ hookSpecificOutput: {
-                hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: message, ...(notes ? { additionalContext: notes } : {}),
-            } });
-        return;
+    catch (e) {
+        if (process.env['THEMIS_DEBUG'])
+            console.error(e);
+        return fallback;
     }
-    const report = formatAsk(verdicts, name, 'report');
-    emit({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: notes ? `${report}\n\n${notes}` : report } });
 }
 await run((input) => {
     const ti = input.tool_input;
     const cwd = input.cwd;
     if (input.tool_name === 'Bash' || input.tool_name === 'PowerShell') {
         if (writesRuleFile(ti.command)) {
-            deny('CLAUDE.md and AGENTS.md have a size cap and are kept identical, both checked on Edit and Write. Edit them with those tools instead of the shell.');
+            deny('CLAUDE.md and AGENTS.md have a size cap and their new rules are checked, both on Edit and Write. Edit them with those tools instead of the shell.');
         }
         return;
     }
@@ -115,15 +102,19 @@ await run((input) => {
         return;
     const file = resolve(cwd, ti.file_path);
     // An approval pending from an earlier call (a denied ask) must not be recorded for this one, whatever
-    // decides it: the cap, parity, the gate off or in report mode, or no new rule at all.
+    // decides it: the cap, the gate off or in report mode, or no new rule at all.
     clearPending(pendingKey(input.session_id ?? '', file));
-    if (checkCap(file, ti) || checkParity(file, input.tool_name, ti))
+    if (checkCap(file, ti))
         return;
-    try {
-        checkGate(input, file);
-    }
-    catch (e) {
-        if (process.env['THEMIS_DEBUG'])
-            console.error(e);
-    } // the gate never gets in the way
+    const after = applyEdits(file, ti);
+    const pair = quietly('', () => editNote(file, read(file), after));
+    const gate = quietly(SILENT, () => checkGate(input, file, after));
+    const additionalContext = [...gate.notes, pair].filter((n) => n !== '').join('\n\n');
+    if (gate.ask === null && additionalContext === '')
+        return;
+    emit({ hookSpecificOutput: {
+            hookEventName: 'PreToolUse',
+            ...(gate.ask === null ? {} : { permissionDecision: 'ask', permissionDecisionReason: gate.ask }),
+            ...(additionalContext === '' ? {} : { additionalContext }),
+        } });
 });

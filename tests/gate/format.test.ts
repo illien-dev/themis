@@ -52,9 +52,9 @@ test('a snippet is the first line, at most 100 characters', () => {
 test('formatNotes is empty without notes and explains each note otherwise', () => {
   assert.equal(formatNotes([CUT, keep('- Amounts are cents.')]), '');
   const accepted: Verdict = { ...keep('- Write clean code.', ['accepted']), original: { verdict: 'cut', code: 'generic-advice', question: 3, evidence: 'e' } };
-  assert.equal(formatNotes([keep('- Never use floats.', ['no-evidence', 'absolute-no-reason']), accepted]), [
+  assert.equal(formatNotes([keep('- Never use floats.', ['no-evidence']), accepted]), [
     'themis: notes on rules kept as written:',
-    '  "- Never use floats.": no-evidence (nothing in the repository backs it), absolute-no-reason (an absolute without a reason)',
+    '  "- Never use floats.": no-evidence (nothing in the repository backs it)',
     '  "- Write clean code.": accepted (approved earlier despite cut · generic-advice)',
   ].join('\n'));
 });

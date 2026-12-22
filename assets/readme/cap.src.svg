@@ -9,7 +9,7 @@ muted      #8E948F #5E645F
 accent     #4FB3A3 #0F6B5F
 soft       #183A34 #D2E7E1
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 448" role="img" aria-label="Four new lines would take CLAUDE.md to about 2,760 tokens, past the 2,500 cap, so the edit is denied; three lines are merged into one, the release steps move to docs/release.md, and the edit lands at about 2,470 tokens.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 448" role="img" aria-label="Four new lines would take AGENTS.md to about 2,760 tokens, past the 2,500 cap, so the edit is denied; three lines are merged into one, the release steps move to docs/release.md, and the edit lands at about 2,470 tokens.">
 <style>
 /* 12 s  before  |in|=======shown=======|out|
          fill       |----grow over----|==|--shrink--|=====|back|
@@ -44,10 +44,10 @@ soft       #183A34 #D2E7E1
 <text id="sub" x="64" y="146" class="s" font-size="20" fill="$body">It lands once lines are merged or moved to a doc.</text>
 
 <g id="stage">
-<!-- CLAUDE.md -->
+<!-- AGENTS.md -->
 <rect x="64" y="180" width="420" height="244" rx="12" fill="$panel" stroke="$edge" stroke-width="1.5"/>
 <rect x="80" y="196" width="14" height="16" rx="3" fill="$accent"/>
-<text x="104" y="210" class="m" font-size="16" fill="$ink">CLAUDE.md</text>
+<text x="104" y="210" class="m" font-size="16" fill="$ink">AGENTS.md</text>
 <rect x="80" y="232" width="300" height="8" rx="4" fill="$edge"/><rect x="80" y="250" width="240" height="8" rx="4" fill="$edge"/><rect x="80" y="268" width="330" height="8" rx="4" fill="$edge"/>
 
 <g class="before" opacity="0">

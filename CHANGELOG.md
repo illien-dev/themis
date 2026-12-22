@@ -1,5 +1,42 @@
 # Changelog
 
+## 3.0.0 — 2026-12-22
+
+One file holds the rules and the other references it. themis no longer copies, compares or blocks.
+
+### Migrating from 2.x
+
+- Run `/themis:themis sync` once in each repository that has two copies. It leaves the text in `AGENTS.md` and `@AGENTS.md` in `CLAUDE.md`; if the two differ, it asks which text is right first. Until then nothing breaks: themis reports the pair at session start, and an edit to one file no longer reaches the other.
+- The `parity` option is gone. If you had it off, set `main_file` to `off`.
+- To keep the text in `CLAUDE.md`, set `main_file` to `CLAUDE.md`. Tools that do not expand `@path` then get no rules from `AGENTS.md`; the [table](docs/hooks.md#one-text-and-a-reference) says which.
+- In `check --json` and the notes, `no-anchor` and `absolute-no-reason` no longer appear.
+
+### Added
+
+- `main_file` option: which of the two files holds the rules, `AGENTS.md` by default.
+- Four notes on rules nobody could check: `no-measure`, `open-effort`, `no-signal` and `needs-enforcement`, in English and Spanish. Each names the words and what to ask you for. They never interrupt an edit. `check --json` has them as `findings`, and `gate report` counts them.
+- The skill asks for the missing fact when it cannot think of a case that follows a rule and one that breaks it, and does not make one up.
+- A session that starts in a subdirectory is told to read the `AGENTS.md` above it. Claude Code leaves that reference unexpanded until you approve it, without a warning in headless sessions.
+- Notes on an edit that leaves rules in both files or in neither, adds a rule to the file with the reference, or removes the reference.
+- Session evals c24 (two copies become one text), c25 (vague rules) and c26 (a session in a subdirectory).
+
+### Changed
+
+- The start notice reports the same text twice, two texts, a file whose readers get no rules, and an `AGENTS.md` that references `CLAUDE.md`. A reference is no longer reported as a problem.
+- The cap lets a rule file that is already over it move to the other file of the pair, so an oversized pair can become one text.
+- The gate does not judge a rule again when it moves from one file of the pair to the other.
+- A paragraph of nothing but `@path` lines carries no notes.
+
+### Removed
+
+- The copy after each edit, the denied edits on a pair that differs, the prompt on `Write`, the check after shell commands, and the `parity.js` hook. No hook writes a rule file any more.
+- The notes `no-anchor` and `absolute-no-reason`: the first was on a quarter of all rules and pointed to nothing to fix.
+
+### Known limits
+
+- The word lists behind the four notes find few vague rules. The skill does the larger part, and on `claude-opus-5-5` the model noticed the two of the test case without the plugin too. See [RESULTS.md](RESULTS.md).
+- An editor or tool that opens only `CLAUDE.md` and does not expand `@path` sees one line.
+
 ## 2.3.0 — 2026-11-12
 
 ### Added

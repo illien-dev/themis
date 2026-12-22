@@ -11,7 +11,7 @@
     {
       "name": "themis",
       "source": "./",
-      "description": "Manages CLAUDE.md and AGENTS.md: one skill to create, prune and edit them, a size cap, and hooks that keep the two files identical.",
+      "description": "Manages CLAUDE.md and AGENTS.md: one file with the rules and one that references it, a cap on its size, and a check on every new rule.",
       "category": "development",
       "tags": [
         "claude-md",

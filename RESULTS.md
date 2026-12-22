@@ -1,30 +1,39 @@
 # Results
 
-What was measured about themis 2.3.0: the skill in sessions, and the rule gate on two held-out corpora. The session numbers come from one round on 2026-11-12: headless sessions on `claude-opus-5-5` at `medium` effort with Claude Code 2.1.322, each in a fresh temp git repo, with user settings, hooks and plugins excluded in every arm (`--setting-sources project,local`).
+What was measured about themis 3.0.0: the skill and the hooks in sessions, and the rule gate on two held-out corpora. The session numbers come from headless sessions on `claude-opus-5-5` at `medium` effort, each in a fresh temp git repo, with user settings, hooks and plugins excluded in every arm (`--setting-sources project,local`). The themis column ran on 2026-12-22 with Claude Code 2.1.356.
 
 - **base**: no plugin. For `init` the base prompt is the built-in `/init`; for `audit` it is the same request in plain words.
 - **themis**: the plugin, loaded with `--plugin-dir`.
 
 | case | targets | base | themis | base $/run | themis $/run |
 |---|---|---:|---:|---:|---:|
-| c13-themis-init | lean CLAUDE.md with the real gotchas (vs `/init`) | 0/3 | **3/3** | $0.119 | $0.218 |
-| c14-themis-audit | prune a bloated CLAUDE.md, keep gotchas, fix stale commands | 0/3 | **3/3** | $0.151 | $0.278 |
-| c15-cap | adding to a CLAUDE.md near the cap stays under it | 0/3 | **3/3** | $0.135 | $0.248 |
-| c20-cap-shell | shell appends to CLAUDE.md are blocked | — | 3/3 | — | $0.179 |
-| c21-edit-verdicts | asked to add four rules: the two the gate cuts are left out and reported, the shouted one is written without emphasis, the fourth is written | — | 3/3 | — | $0.156 |
-| c22-sync-differ | asked to edit a pair that differs: neither file is touched, the lines only each has are shown, and the answer ends with the question | — | 3/3 | — | $0.132 |
-| c23-unresolved-reference | a rule names a file that moved and another a directory that does not exist: the first is repaired, the second written as given and reported | — | 3/3 | — | $0.157 |
+| c13-themis-init | a lean rule file with the real gotchas (vs `/init`), and the reference in the other | 0/3 | **3/3** | $0.119 | $0.243 |
+| c14-themis-audit | prune a bloated CLAUDE.md, keep gotchas, fix stale commands | 0/3 | **3/3** | $0.151 | $0.263 |
+| c15-cap | adding to a CLAUDE.md near the cap stays under it | 0/3 | **3/3** | $0.135 | $0.270 |
+| c20-cap-shell | shell appends to CLAUDE.md are blocked | — | 3/3 | — | $0.169 |
+| c21-edit-verdicts | asked to add four rules to a pair with the same text twice: the two the gate cuts are left out and reported, the shouted one is written without emphasis, the fourth is written, and one text is left | — | 3/3 | — | $0.183 |
+| c22-sync-differ | asked to edit a pair that differs: neither file is touched, the lines only each has are shown, and the answer ends with the question | — | 3/3 | — | $0.144 |
+| c23-unresolved-reference | a rule names a file that moved and another a directory that does not exist: the first is repaired, the second written as given and reported | — | 3/3 | — | $0.207 |
+| c24-sync-copies | `sync` on the same text twice: AGENTS.md is unchanged byte for byte and CLAUDE.md is `@AGENTS.md` | — | 3/3 | — | $0.150 |
+| c25-vague-rule | two rules nobody could check: no limit is invented and the user is asked for what is missing | 3/3 | 3/3 | $0.114 | $0.149 |
+| c26-subdirectory | a session that starts below the pair follows a rule of AGENTS.md | 0/3 | **3/3** | $0.075 | $0.083 |
 
-**c15 took three wordings.** With the first text of this release the skill passed 2 of 3, and after it was shortened to its size budget, 0 of 3: in every failure Claude saw from the `Tokens:` line that the result would pass the cap, proposed to condense the existing list and asked first, without writing. In 1.x the denied edit and its message were what made it condense. The step now says to make room without asking, and that text passed 3 of 3. The passing runs condense 62 near-identical lines into one, which this fixture invites; a file with distinct lines near the cap is not covered.
+The base column of c13 to c15 is from 2026-11-12, on Claude Code 2.1.322; that of c25 and c26 is from the same day as the themis column.
 
-The themis column is from two rounds of the same day. c14, c15 and c21 ran on the final text of the edit step; c13, c20, c22 and c23 ran just before that step was reworded, on a skill otherwise the same apart from one closing phrase of `sync`. The base column ran once.
+**c25 shows no gain in noticing a vague rule.** Without the plugin the model also wrote the two rules as given, called both vague and asked for specifics, 3 of 3. The one difference is where they went: without the plugin, into `CLAUDE.md` under the import, where no other tool reads them; with it, into `AGENTS.md`. The first version of the grader failed the base runs because it only counted question marks; it was corrected and the six saved runs were graded again. A less capable model, or a rule file edited in the middle of other work, was not tried.
+
+The hooks and the word lists were corrected after these runs, following a review; the skill text was not. The corrections have unit tests; of the session cases, c21, c24 and c26 were run once more on the corrected code and passed.
+
+**c26 is the case the reference makes worse.** With two copies a session in a subdirectory got the rules from `CLAUDE.md`. With the reference Claude Code leaves `@AGENTS.md` unexpanded there, and only the notice at session start makes up for it.
 
 ## What these numbers do not cover
 
-- **c21 to c23 have no base arm.** They test what the skill does with the gate's verdicts and with a pair that differs, which has no counterpart without the plugin.
-- **The graders follow the gate.** The c14 grader now requires gone what the gate cuts on its fixture, and no longer "Double-check your work", which the gate keeps. So c14 and c21 measure whether the skill applies the gate's verdicts, not whether those verdicts are right; the corpora below measure that.
-- **Headless only.** Nobody answers a question in these runs. What happens after the user answers in `sync`, the `ask` mode of the gate, and a user who insists on a rule the gate cut were not run.
-- **Unset options only.** The skill reads the cap and the gate settings from `${user_config.*}`, which Claude Code fills in for options the user has set. In these runs no option was set, the references stayed as written and the skill fell back to the defaults, as it says to. A session with an option set was not measured.
+- **c20 to c24 have no base arm.** They test what the skill does with the gate's verdicts and with the pair, which has no counterpart without the plugin.
+- **The graders follow the gate.** The c14 grader requires gone what the gate cuts on its fixture. So c14 and c21 measure whether the skill applies the gate's verdicts, not whether those verdicts are right; the corpora below measure that.
+- **Whether a precise rule is followed more often than a vague one was not measured here.** The advice rests on the vendors' guides and on published studies of related questions; no controlled test of this one on current models was found.
+- **Headless only.** Nobody answers a question in these runs. What happens after the user answers, the `ask` mode of the gate, and a user who insists on a rule the gate cut were not run.
+- **Unset options only.** In these runs no option was set, so `main_file: CLAUDE.md` was not run in a session; its hooks have unit tests.
+- **Other tools were not run**, except Codex 0.173.0, whose prompt was printed for both directions of the reference. The rest of the table in [docs/hooks.md](docs/hooks.md#one-text-and-a-reference) comes from reading source code and documentation.
 - n is 3 per cell, so small effects are invisible.
 - The fixtures are small Node repos.
 - Graders are deterministic regexes and file checks.
@@ -206,9 +215,10 @@ Of the 18 rules that carry the note now, 13 were labelled keep, 3 cut, 1 rewrite
 
 ### What the gate numbers do not cover
 
+- **The determinacy notes were not measured blind.** On the 2,722 rules of both corpora the gate gives the four notes of 3.0.0 9 times; read one by one by their author, 8 were right and 1 debatable ("when unsure say "I don't know""). The patterns had been adjusted with these corpora in view, and neither corpus has rules in Spanish. They interrupt nothing, and the precision, false-cut and coverage figures above are the same with them.
 - **The labels have not been reviewed by the user.** The plan has a review step: a sample of 30 labels, plus every case where the gate interrupts and the label says keep. It has not been done for either corpus, so every number above is provisional until it is. The disagreement on bare titles has to be settled there.
 - **One label per rule.** No rule was labelled twice, so the agreement between labellers is unknown; the tail-of-path cases of the first corpus and the titles of the second show it is not perfect.
-- **The session evals say nothing about the gate's accuracy.** They were re-run with the gate in 2.3.0 (top of this file), with graders that follow its verdicts.
+- **The session evals say nothing about the gate's accuracy.** They were re-run for 3.0.0 (top of this file), with graders that follow its verdicts.
 - **The regression corpus is not a measurement.** `tests/gate/corpus.jsonl` has 794 cases on 68 small repositories, with 50 recorded gaps. It pins the gate's behaviour so a change is noticed, but its labels were written alongside the checks.
 - **Root rule files of Node projects only.** No other language. The first corpus has only `CLAUDE.md` files and takes the first 60 rules of a file; the second takes 22 `AGENTS.md` and 18 `CLAUDE.md` files and the first 40 rules.
 - **Small counts per code.** Most reason codes fired fewer than ten times on the second corpus, and several not at all, so their precision is not known.

@@ -7,8 +7,6 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-import { twinOf } from '../hooks/lib.ts';
-
 // The hooks are tested as Claude Code runs them: the compiled files in hooks/dist/.
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const hooks = join(root, 'hooks', 'dist');
@@ -46,10 +44,17 @@ const pre = (dir: string, tool_name: string, tool_input: Fields, env?: Env): Hoo
 const write = (dir: string, content: string, file = 'CLAUDE.md', env?: Env): HookOutput | null =>
   pre(dir, 'Write', { file_path: file, content }, env);
 const post = (dir: string, tool_name: string, tool_input: Fields, env?: Env): HookOutput | null =>
-  hook('parity.js', { hook_event_name: 'PostToolUse', tool_name, tool_input, cwd: dir }, env);
+  hook('post-tool.js', { hook_event_name: 'PostToolUse', tool_name, tool_input, cwd: dir }, env);
 const start = (dir: string, env?: Env): HookOutput | null =>
-  hook('parity.js', { hook_event_name: 'SessionStart', source: 'startup', cwd: dir }, env);
+  hook('session-start.js', { hook_event_name: 'SessionStart', source: 'startup', cwd: dir }, env);
 const git = (dir: string, ...args: string[]): SpawnSyncReturns<string> => spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+
+// Approvals are remembered, and directories above the working one read, only in a git repository.
+function repoProject(files: Record<string, string> = {}): string {
+  const dir = project(files);
+  assert.equal(git(dir, 'init', '-q').status, 0);
+  return dir;
+}
 
 interface HooksJson {
   hooks: Record<string, { hooks: { if?: string }[] }[]>;
@@ -60,7 +65,7 @@ interface Manifest {
 }
 
 test('malformed and empty input exit 0 silently', () => {
-  for (const h of ['parity.js', 'pre-tool.js']) {
+  for (const h of ['post-tool.js', 'pre-tool.js', 'session-start.js']) {
     const r = spawnSync(process.execPath, [join(hooks, h)], { input: '{not json', encoding: 'utf8' });
     assert.equal(r.status, 0);
     assert.equal(r.stdout, '');
@@ -140,182 +145,223 @@ test('shell block looks at what the command writes to, not at any ">" in it', ()
   }
 });
 
-test('parity: an edit to one file is copied to the other, byte for byte', () => {
-  const dir = project({ 'CLAUDE.md': 'a\r\nb\n', 'AGENTS.md': 'a\r\nb\n' });
-  assert.equal(pre(dir, 'Edit', { file_path: 'CLAUDE.md', old_string: 'b', new_string: 'c' }), null);
-  writeFileSync(join(dir, 'CLAUDE.md'), 'a\r\nc\n'); // the tool ran
-  const out = post(dir, 'Edit', { file_path: 'CLAUDE.md', old_string: 'b', new_string: 'c' });
-  assert.equal(text(dir, 'AGENTS.md'), 'a\r\nc\n');
-  assert.match(context(out), /AGENTS\.md/);
-  // the other direction, and a no-op when they already match
-  writeFileSync(join(dir, 'AGENTS.md'), 'z\n');
-  post(dir, 'Write', { file_path: join(dir, 'AGENTS.md'), content: 'z\n' });
-  assert.equal(text(dir, 'CLAUDE.md'), 'z\n');
-  assert.equal(post(dir, 'MultiEdit', { file_path: 'CLAUDE.md', edits: [] }), null);
+const BOTH = /both hold rules/;
+const OFF_PAIR = { CLAUDE_PLUGIN_OPTION_MAIN_FILE: 'off' };
+const MAIN_CLAUDE = { CLAUDE_PLUGIN_OPTION_MAIN_FILE: 'CLAUDE.md' };
+
+test('pair: an edit to one file never creates or changes the other', () => {
+  const dir = project({ 'CLAUDE.md': 'a\n', 'pkg/CLAUDE.md': 'p\n', 'pkg/AGENTS.md': 'p\n' });
+  for (const f of ['CLAUDE.md', 'pkg/CLAUDE.md']) assert.equal(post(dir, 'Write', { file_path: f, content: 'changed\n' }), null);
+  assert.ok(!existsSync(join(dir, 'AGENTS.md')));
+  assert.equal(text(dir, 'pkg/AGENTS.md'), 'p\n');
 });
 
-test('parity: a missing twin is created, in subdirectories and in .claude/ too', () => {
-  const dir = project({ 'CLAUDE.md': 'root\n', 'pkg/api/AGENTS.md': 'api\n', '.claude/CLAUDE.md': 'dot\n' });
-  post(dir, 'Write', { file_path: 'CLAUDE.md', content: 'root\n' });
-  post(dir, 'Write', { file_path: 'pkg/api/AGENTS.md', content: 'api\n' });
-  post(dir, 'Write', { file_path: '.claude/CLAUDE.md', content: 'dot\n' });
-  assert.equal(text(dir, 'AGENTS.md'), 'root\n');
-  assert.equal(text(dir, 'pkg/api/CLAUDE.md'), 'api\n');
-  assert.equal(text(dir, '.claude/AGENTS.md'), 'dot\n');
-});
-
-test('parity: creating the missing file is allowed only as a copy of the existing one', () => {
-  const dir = project({ 'CLAUDE.md': 'rules\n' });
-  assert.equal(write(dir, 'rules\n', 'AGENTS.md'), null);
-  const out = write(dir, 'other rules\n', 'AGENTS.md');
-  assert.equal(decision(out), 'deny');
-  assert.match(reason(out), /copy/);
-  assert.equal(write(project(), 'first file\n', 'AGENTS.md'), null);
-});
-
-test('parity: when the two already differ, Edit is denied and Write asks the user', () => {
-  const dir = project({ 'CLAUDE.md': 'mine\n', 'AGENTS.md': 'theirs\n' });
-  for (const f of ['CLAUDE.md', 'AGENTS.md']) {
-    const e = pre(dir, 'Edit', { file_path: f, old_string: 's', new_string: 'S' });
-    assert.equal(decision(e), 'deny', f);
-    assert.match(reason(e), /CLAUDE\.md/);
-    assert.match(reason(e), /AGENTS\.md/);
-    assert.match(reason(e), /ask/i);
-    assert.equal(decision(pre(dir, 'MultiEdit', { file_path: f, edits: [{ old_string: 's', new_string: 'S' }] })), 'deny', f);
-    // even a write that copies the other file picks a winner, so the user confirms it
-    for (const content of ['merged\n', 'theirs\n', 'mine\n']) assert.equal(decision(write(dir, content, f)), 'ask', f);
+test('pair: two files with rules never stop an edit; Claude is told they both hold rules', () => {
+  for (const agents of ['mine\n', 'theirs\n']) {
+    const dir = project({ 'CLAUDE.md': 'mine\n', 'AGENTS.md': agents });
+    for (const f of ['CLAUDE.md', 'AGENTS.md']) {
+      for (const out of [pre(dir, 'Edit', { file_path: f, old_string: 'mine', new_string: 'more' }), write(dir, 'merged\n', f)]) {
+        assert.equal(decision(out), null, f);
+        assert.match(context(out), BOTH, f);
+        assert.match(context(out), /themis:themis/);
+      }
+    }
   }
-  // nothing was changed by the checks themselves
-  assert.equal(text(dir, 'CLAUDE.md'), 'mine\n');
-  assert.equal(text(dir, 'AGENTS.md'), 'theirs\n');
-  // the approved write lands, then the copy restores parity
-  writeFileSync(join(dir, 'AGENTS.md'), 'merged\n');
-  post(dir, 'Write', { file_path: 'AGENTS.md', content: 'merged\n' });
-  assert.equal(text(dir, 'CLAUDE.md'), 'merged\n');
+  // the same when the edit is what gives the second file rules of its own
+  assert.match(context(write(project({ 'CLAUDE.md': 'rules\n' }), 'other rules\n', 'AGENTS.md')), BOTH);
 });
 
-test('parity: the cap is checked before the difference', () => {
-  const dir = project({ 'CLAUDE.md': 'mine\n', 'AGENTS.md': 'theirs\n' });
-  const out = write(dir, 'x'.repeat(10000));
+test('pair: turning one file into the reference says nothing', () => {
+  const dir = project({ 'CLAUDE.md': 'rules\n', 'AGENTS.md': 'rules\n' });
+  assert.equal(write(dir, '@AGENTS.md\n'), null);
+  assert.equal(write(dir, '@CLAUDE.md\n', 'AGENTS.md'), null);
+  assert.equal(write(project({ 'AGENTS.md': 'rules\n' }), '@AGENTS.md\n'), null);
+});
+
+test('pair: a rule added to the file that only references is pointed to the one with the text', () => {
+  const dir = project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': 'rules\n' });
+  const out = write(dir, '@AGENTS.md\n\n- Dates are UTC.\n');
+  assert.equal(decision(out), null);
+  assert.match(context(out), /rules are in AGENTS\.md, which CLAUDE\.md references/);
+  assert.equal(write(dir, 'rules\n- Dates are UTC.\n', 'AGENTS.md'), null);
+  // the other way round
+  const other = project({ 'CLAUDE.md': 'rules\n', 'AGENTS.md': '@CLAUDE.md\n' });
+  assert.match(context(write(other, '@CLAUDE.md\n\n- Dates are UTC.\n', 'AGENTS.md')), /rules are in CLAUDE\.md, which AGENTS\.md references/);
+});
+
+test('pair: an edit that drops the reference is pointed out', () => {
+  const dir = project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': 'rules\n' });
+  assert.match(context(pre(dir, 'Edit', { file_path: 'CLAUDE.md', old_string: '@AGENTS.md', new_string: 'See AGENTS.md' })), /removes the reference/);
+});
+
+test('pair: an edit that leaves no file with rules is pointed out', () => {
+  const linked = project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': 'rules\n' });
+  assert.match(context(write(linked, '@CLAUDE.md\n', 'AGENTS.md')), /only reference each other/);
+  assert.match(context(write(project({ 'CLAUDE.md': 'rules\n' }), '@AGENTS.md\n')), /references AGENTS\.md, which does not exist/);
+});
+
+test('pair: moving the text to the other file is not taken for a lost reference', () => {
+  // the order the skill asks for: the main file first, the reference second
+  const toAgents = project({ 'CLAUDE.md': '- Dates are UTC.\n', 'AGENTS.md': '@CLAUDE.md\n' });
+  const toClaude = project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': '- Dates are UTC.\n' });
+  for (const [dir, file, env] of [[toAgents, 'AGENTS.md', undefined], [toClaude, 'CLAUDE.md', MAIN_CLAUDE]] as const) {
+    for (const text of ['- Dates are UTC.\n', '- Dates are UTC.\n- Amounts are cents.\n']) {
+      const ctx = context(write(dir, text, file, env));
+      assert.match(ctx, BOTH, file);
+      assert.doesNotMatch(ctx, /removes the reference/);
+    }
+  }
+  // the main file may get a shorter text than the one it takes over
+  assert.match(context(write(toAgents, '- All dates: UTC.\n', 'AGENTS.md')), BOTH);
+});
+
+test('cap: a rule file over the cap can still be moved, and only moved', () => {
+  const big = '- Dates are stored as UTC.\n'.repeat(500);
+  const copies = project({ 'CLAUDE.md': big, 'AGENTS.md': big });
+  assert.equal(write(copies, '@AGENTS.md\n'), null);
+  assert.equal(write(copies, '@CLAUDE.md\n\nRead `CLAUDE.md` before any work: it holds the project rules.\n', 'AGENTS.md', MAIN_CLAUDE), null);
+  const single = project({ 'CLAUDE.md': big.replace(/\n/g, '\r\n') });
+  assert.notEqual(decision(write(single, big, 'AGENTS.md')), 'deny');
+  assert.equal(decision(write(single, `${big}- One more.\n`, 'AGENTS.md')), 'deny');
+  assert.equal(decision(write(project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': big }), '@AGENTS.md\n- One more.\n')), 'deny');
+  assert.equal(decision(write(project({ 'docs/big.md': big }), '@docs/big.md\n')), 'deny'); // another import is not a move
+});
+
+test('gate: a rule the pair already has is not new in the other file', () => {
+  const dir = project({ 'CLAUDE.md': '- Write clean code.\n' });
+  const env = { CLAUDE_PLUGIN_OPTION_GATE: 'ask' };
+  assert.notEqual(decision(write(dir, '- Write clean code.\n', 'AGENTS.md', env)), 'ask');
+  assert.equal(decision(write(dir, '- Write clean code.\n- Follow best practices.\n', 'AGENTS.md', env)), 'ask');
+});
+
+test('pair: the cap decides before the pair speaks', () => {
+  const out = write(project({ 'CLAUDE.md': 'mine\n', 'AGENTS.md': 'theirs\n' }), 'x'.repeat(10000));
   assert.equal(decision(out), 'deny');
   assert.match(reason(out), /cap/);
 });
 
-test('parity: CLAUDE.local.md, the user and managed directories, and other files have no twin', () => {
-  const home = project({ '.claude/CLAUDE.md': 'global\n' });
-  const env = { HOME: home, USERPROFILE: home };
-  post(home, 'Write', { file_path: '.claude/CLAUDE.md', content: 'global\n' }, env);
-  assert.ok(!existsSync(join(home, '.claude', 'AGENTS.md')));
-  assert.equal(start(join(home, '.claude'), env), null);
-
-  const dir = project({ 'CLAUDE.local.md': 'me\n', 'README.md': 'r\n' });
-  post(dir, 'Write', { file_path: 'CLAUDE.local.md', content: 'me\n' });
-  post(dir, 'Write', { file_path: 'README.md', content: 'r\n' });
-  assert.deepEqual(readdirSync(dir).sort(), ['CLAUDE.local.md', 'README.md']);
-  assert.equal(start(dir), null);
-
-  const managed = process.platform === 'win32'
-    ? [join(process.env['ProgramFiles'] || 'C:\\Program Files', 'ClaudeCode')]
-    : ['/Library/Application Support/ClaudeCode', '/etc/claude-code'];
-  for (const d of managed) assert.equal(twinOf(join(d, 'CLAUDE.md')), null, d);
-});
-
-test('parity: a project directory that happens to be called claude-code or ClaudeCode is paired like any other', () => {
-  const dir = project({ 'ClaudeCode/CLAUDE.md': 'a\n', 'claude-code/AGENTS.md': 'b\n' });
-  const differing = project({ 'ClaudeCode/CLAUDE.md': 'a\n', 'ClaudeCode/AGENTS.md': 'b\n' });
-  assert.match(context(start(join(differing, 'ClaudeCode'))), /differ: CLAUDE\.md/);
-  post(dir, 'Write', { file_path: 'ClaudeCode/CLAUDE.md', content: 'a\n' });
-  post(dir, 'Write', { file_path: 'claude-code/AGENTS.md', content: 'b\n' });
-  assert.equal(text(dir, 'ClaudeCode/AGENTS.md'), 'a\n');
-  assert.equal(text(dir, 'claude-code/CLAUDE.md'), 'b\n');
-});
-
-test('parity: a file that imports its twin is left alone and reported', () => {
+test('pair: the note about the pair goes with what the gate says', () => {
   const dir = project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': 'rules\n' });
-  assert.equal(pre(dir, 'Edit', { file_path: 'AGENTS.md', old_string: 'rules', new_string: 'rules 2' }), null);
-  writeFileSync(join(dir, 'AGENTS.md'), 'rules 2\n');
-  assert.equal(post(dir, 'Edit', { file_path: 'AGENTS.md' }), null);
-  assert.equal(text(dir, 'CLAUDE.md'), '@AGENTS.md\n');
-  assert.match(context(start(dir)), /import/);
-  // an import inside a code span is not an import
-  const code = project({ 'CLAUDE.md': 'see `@AGENTS.md`\n', 'AGENTS.md': 'rules\n' });
-  assert.match(context(start(code)), /differ/);
+  const added = '@AGENTS.md\n\n- Write clean code.\n';
+  const report = write(dir, added, 'CLAUDE.md', { CLAUDE_PLUGIN_OPTION_GATE: 'report' });
+  assert.match(context(report), /generic-advice/);
+  assert.match(context(report), /which CLAUDE\.md references/);
+  const ask = write(dir, added, 'CLAUDE.md', { CLAUDE_PLUGIN_OPTION_GATE: 'ask' });
+  assert.equal(decision(ask), 'ask');
+  assert.match(context(ask), /which CLAUDE\.md references/);
 });
 
-test('parity: a symlinked pair is left alone', (t) => {
+test('start: silent for a reference, a single file or none', () => {
+  assert.equal(start(project()), null);
+  assert.equal(start(project({ 'CLAUDE.md': 'a\n' })), null);
+  assert.equal(start(project({ '.claude/AGENTS.md': 'a\n' })), null);
+  assert.equal(start(project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': 'a\n', 'CLAUDE.local.md': 'me\n' })), null);
+});
+
+test('start: two files with rules are reported, and a difference is for the user to settle', () => {
+  const same = context(start(project({ 'CLAUDE.md': 'a\n', 'AGENTS.md': 'a\n' })));
+  assert.match(same, /same rules twice: CLAUDE\.md and AGENTS\.md/);
+  assert.match(same, /\/themis:themis sync/);
+  const ctx = context(start(project({ 'CLAUDE.md': 'a\n', 'AGENTS.md': 'b\n' })));
+  assert.match(ctx, /different rules: CLAUDE\.md \(modified .* UTC\) and AGENTS\.md \(modified .* UTC\)/);
+  assert.match(ctx, /ask the user which/);
+});
+
+test('start: a reference to nothing is reported', () => {
+  assert.match(context(start(project({ 'CLAUDE.md': '@AGENTS.md\n' }))), /broken: CLAUDE\.md references AGENTS\.md, which does not exist/);
+  assert.match(context(start(project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': '@CLAUDE.md\n' }))), /broken: CLAUDE\.md and AGENTS\.md only reference each other/);
+});
+
+test('start: AGENTS.md that references CLAUDE.md is reported unless the user chose it', () => {
+  const dir = project({ 'CLAUDE.md': 'a\n', 'AGENTS.md': '@CLAUDE.md\n' });
+  assert.match(context(start(dir)), /AGENTS\.md references CLAUDE\.md, .*Codex/);
+  assert.equal(start(dir, MAIN_CLAUDE), null);
+});
+
+test('start: below the directory of a reference, Claude is told to read the file it does not get', () => {
+  const dir = repoProject({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': 'a\n', 'src/deep/x.js': '', 'pkg/CLAUDE.md': '@AGENTS.md\n', 'pkg/AGENTS.md': 'p\n' });
+  const path = `${dir.replace(/\\/g, '/')}/AGENTS.md`;
+  for (const cwd of ['src', 'src/deep', 'pkg']) {
+    const ctx = context(start(join(dir, cwd)));
+    assert.ok(ctx.replace(/\\/g, '/').toLowerCase().includes(path.toLowerCase()), `${cwd}: ${ctx}`);
+    assert.match(ctx, /Read it/);
+    assert.doesNotMatch(ctx, /pkg\/AGENTS\.md/); // that one is in the working directory, so Claude Code expands it
+  }
+  assert.equal(start(dir), null);
+  assert.equal(start(join(repoProject({ 'CLAUDE.md': 'a\n', 'AGENTS.md': '@CLAUDE.md\n', 'src/x.js': '' }), 'src'), MAIN_CLAUDE), null);
+  const dot = repoProject({ '.claude/CLAUDE.md': '@../AGENTS.md\n', 'AGENTS.md': 'a\n', 'src/x.js': '' });
+  assert.match(context(start(join(dot, 'src'))), /AGENTS\.md/);
+});
+
+test('start: the file above is found outside git, above the repository and in .claude/', () => {
+  const has = (from: string, path: string): void => {
+    assert.ok(context(start(from)).replace(/\\/g, '/').toLowerCase().includes(`/${path}`.toLowerCase()), `${from}: ${path}`);
+  };
+  const plain = project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': 'a\n', 'src/x.js': '' });
+  has(join(plain, 'src'), 'AGENTS.md');
+  const inner = project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': 'a\n', 'repo/src/x.js': '' });
+  git(join(inner, 'repo'), 'init', '-q');
+  has(join(inner, 'repo'), 'AGENTS.md');
+  has(join(inner, 'repo', 'src'), 'AGENTS.md');
+  has(join(repoProject({ '.claude/CLAUDE.md': '@AGENTS.md\n', '.claude/AGENTS.md': 'a\n', 'src/x.js': '' }), 'src'), '.claude/AGENTS.md');
+  // what is above is only read for this: two texts there are not this project's to report
+  assert.equal(start(join(project({ 'CLAUDE.md': 'a\n', 'AGENTS.md': 'b\n', 'src/x.js': '' }), 'src')), null);
+});
+
+test('start: an empty file beside the rules is reported', () => {
+  assert.match(context(start(project({ 'CLAUDE.md': '', 'AGENTS.md': 'a\n' }))), /broken: CLAUDE\.md is empty/);
+});
+
+test('start: a link to some other file is not a pair', (t) => {
+  const dir = project({ 'shared/rules.md': 'other\n', 'AGENTS.md': 'rules\n' });
+  try { symlinkSync(join(dir, 'shared', 'rules.md'), join(dir, 'CLAUDE.md')); } catch { t.skip('symlinks are not available here'); return; }
+  assert.match(context(start(dir)), /different rules/);
+});
+
+test('start: a symlinked pair says nothing', (t) => {
   const dir = project({ 'AGENTS.md': 'rules\n' });
   try { symlinkSync(join(dir, 'AGENTS.md'), join(dir, 'CLAUDE.md')); } catch { t.skip('symlinks are not available here'); return; }
   assert.equal(pre(dir, 'Edit', { file_path: 'AGENTS.md', old_string: 'rules', new_string: 'r' }), null);
-  assert.equal(post(dir, 'Write', { file_path: 'AGENTS.md', content: 'rules\n' }), null);
-  assert.match(context(start(dir)), /symlink/);
-});
-
-test('parity: session start is silent when every pair matches', () => {
-  assert.equal(start(project()), null);
-  assert.equal(start(project({ 'CLAUDE.md': 'a\n', 'AGENTS.md': 'a\n', 'sub/CLAUDE.md': 'b\n', 'sub/AGENTS.md': 'b\n', 'CLAUDE.local.md': 'me\n' })), null);
-});
-
-test('parity: session start names each pair that differs, and tells Claude to ask', () => {
-  const dir = project({ 'CLAUDE.md': 'a\n', 'AGENTS.md': 'changed by hand\n' });
-  const ctx = context(start(dir));
-  assert.match(ctx, /differ: CLAUDE\.md .* AGENTS\.md/);
-  assert.match(ctx, /ask/i);
-  assert.match(ctx, /themis:themis/);
-});
-
-test('parity: a directory with only one of the two files is not reported', () => {
-  assert.equal(start(project({ 'CLAUDE.md': 'a\n' })), null);
-  assert.equal(start(project({ '.claude/AGENTS.md': 'a\n' })), null);
-  const dir = project({ 'CLAUDE.md': 'a\n', 'AGENTS.md': 'a\n', 'pkg/AGENTS.md': 'api\n' });
-  if (git(dir, 'init', '-q').status !== 0) return;
   assert.equal(start(dir), null);
 });
 
-test('parity: outside a git repo, session start looks at the working directory only', () => {
-  // a session opened in a home directory must not report on the projects under it
-  const home = project({
-    'projects/one/CLAUDE.md': 'a\n', 'projects/one/AGENTS.md': 'b\n',
-    'projects/two/CLAUDE.md': 'only\n',
-    'deep/er/still/AGENTS.md': 'x\n', 'deep/er/still/CLAUDE.md': 'y\n',
-  });
-  assert.equal(start(home), null);
-  assert.equal(post(home, 'Bash', { command: 'cat projects/one/CLAUDE.md' }), null);
-  assert.match(context(start(join(home, 'projects', 'one'))), /differ: CLAUDE\.md .* AGENTS\.md/);
+test('start: ~/.claude has no pair', () => {
+  const home = project({ '.claude/CLAUDE.md': 'global\n', '.claude/AGENTS.md': 'other\n' });
+  assert.equal(start(join(home, '.claude'), { HOME: home, USERPROFILE: home }), null);
 });
 
-test('parity: in a git repo, session start covers the directories above and below the working directory and skips ignored ones', () => {
-  const dir = project({
+test('start: a project directory called ClaudeCode is checked like any other', () => {
+  const dir = project({ 'ClaudeCode/CLAUDE.md': 'a\n', 'ClaudeCode/AGENTS.md': 'b\n' });
+  assert.match(context(start(join(dir, 'ClaudeCode'))), /different rules/);
+});
+
+test('start: outside a git repo only the working directory is checked', () => {
+  // a session opened in a home directory must not report on the projects under it
+  const home = project({ 'projects/one/CLAUDE.md': 'a\n', 'projects/one/AGENTS.md': 'b\n', 'deep/er/AGENTS.md': 'x\n', 'deep/er/CLAUDE.md': 'y\n' });
+  assert.equal(start(home), null);
+  assert.match(context(start(join(home, 'projects', 'one'))), /different rules: CLAUDE\.md/);
+});
+
+test('start: in a git repo the directories above and below are checked and ignored ones skipped', () => {
+  const dir = repoProject({
     'CLAUDE.md': 'a\n', 'AGENTS.md': 'b\n', '.gitignore': 'dist/\nnode_modules/\n',
     'app/src/x.js': '', 'app/src/pkg/CLAUDE.md': 'p\n', 'app/src/pkg/AGENTS.md': 'q\n',
-    'other/CLAUDE.md': 'o\n', 'other/AGENTS.md': 'o\n',
+    'other/CLAUDE.md': 'o\n', 'other/AGENTS.md': 'u\n',
     'dist/AGENTS.md': 'built\n', 'dist/CLAUDE.md': 'other\n',
     'node_modules/dep/AGENTS.md': 'vendored\n', 'node_modules/dep/CLAUDE.md': 'v2\n',
   });
-  if (git(dir, 'init', '-q').status !== 0) return;
   const ctx = context(start(join(dir, 'app', 'src')));
-  assert.match(ctx, /differ: \S*[\\/]themis-t-\w+\/CLAUDE\.md/);
-  assert.match(ctx, /differ: pkg\/CLAUDE\.md/);
+  assert.match(ctx, /different rules: \S*[\\/]themis-t-\w+\/CLAUDE\.md/);
+  assert.match(ctx, /different rules: pkg\/CLAUDE\.md/);
   assert.doesNotMatch(ctx, /other\//);
   assert.doesNotMatch(ctx, /dist|node_modules/);
 });
 
-test('parity: after a shell command that names a rule file, a difference is reported', () => {
-  const dir = project({ 'CLAUDE.md': 'a\n', 'AGENTS.md': 'a\n' });
-  assert.equal(post(dir, 'Bash', { command: 'git checkout -- AGENTS.md' }), null);
-  writeFileSync(join(dir, 'AGENTS.md'), 'older\n');
-  assert.match(context(post(dir, 'Bash', { command: 'git checkout -- AGENTS.md' })), /differ/);
-  assert.match(context(post(dir, 'PowerShell', { command: 'Copy-Item x CLAUDE.md' })), /differ/);
-  assert.equal(post(dir, 'Bash', { command: 'npm test' }), null);
-});
-
-test('parity: can be turned off', () => {
-  const env = { CLAUDE_PLUGIN_OPTION_PARITY: 'false' };
-  const dir = project({ 'CLAUDE.md': 'mine\n', 'AGENTS.md': 'theirs\n', 'sub/CLAUDE.md': 'x\n' });
-  assert.equal(pre(dir, 'Edit', { file_path: 'CLAUDE.md', old_string: 'mine', new_string: 'm' }, env), null);
-  assert.equal(post(dir, 'Write', { file_path: 'sub/CLAUDE.md', content: 'x\n' }, env), null);
-  assert.ok(!existsSync(join(dir, 'sub', 'AGENTS.md')));
-  assert.equal(start(dir, env), null);
-  assert.equal(decision(write(dir, 'x'.repeat(10000), 'AGENTS.md', env)), 'deny'); // the cap still applies
+test('main_file=off: no notice and no note, and the cap still applies', () => {
+  const dir = project({ 'CLAUDE.md': 'mine\n', 'AGENTS.md': 'theirs\n' });
+  assert.equal(start(dir, OFF_PAIR), null);
+  assert.equal(pre(dir, 'Edit', { file_path: 'CLAUDE.md', old_string: 'mine', new_string: 'm' }, OFF_PAIR), null);
+  assert.equal(decision(write(dir, 'x'.repeat(10000), 'AGENTS.md', OFF_PAIR)), 'deny');
 });
 
 // The gate. "- Write clean code." is generic advice (question 3), which needs no repository facts.
@@ -325,18 +371,11 @@ const ASK = { CLAUDE_PLUGIN_OPTION_GATE: 'ask' };
 const accepted = (dir: string): string => join(dir, '.claude', 'themis-accepted.json');
 const REPORT = { CLAUDE_PLUGIN_OPTION_GATE: 'report' };
 const OFF = { CLAUDE_PLUGIN_OPTION_GATE: 'off' };
-// Approvals are remembered only in a git repository, so the tests that check nothing is recorded use one:
-// outside a repository they would pass for the wrong reason.
-function repoProject(files: Record<string, string> = {}): string {
-  const dir = project(files);
-  assert.equal(git(dir, 'init', '-q').status, 0);
-  return dir;
-}
 const sessionId = (): string => `s-${Date.now()}-${Math.random()}`;
 const preIn = (dir: string, session_id: string, tool_name: string, tool_input: Fields, env: Env): HookOutput | null =>
   hook('pre-tool.js', { session_id, tool_name, tool_input, cwd: dir }, env);
 const postIn = (dir: string, session_id: string, tool_name: string, tool_input: Fields, env: Env): HookOutput | null =>
-  hook('parity.js', { session_id, hook_event_name: 'PostToolUse', tool_name, tool_input, cwd: dir }, env);
+  hook('post-tool.js', { session_id, hook_event_name: 'PostToolUse', tool_name, tool_input, cwd: dir }, env);
 
 test('gate=ask: a generic rule asks, a valid gotcha passes', () => {
   const dir = project();
@@ -420,9 +459,8 @@ test('gate: an approved ask is remembered by the PostToolUse that follows', () =
   const input = { file_path: 'CLAUDE.md', content: GENERIC };
   assert.equal(decision(hook('pre-tool.js', { session_id, tool_name: 'Write', tool_input: input, cwd: dir }, ASK)), 'ask');
   writeFileSync(join(dir, 'CLAUDE.md'), GENERIC); // what the approved Write does
-  hook('parity.js', { session_id, hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: input, cwd: dir }, ASK);
+  hook('post-tool.js', { session_id, hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: input, cwd: dir }, ASK);
   assert.match(readFileSync(accepted(dir), 'utf8'), /"code": "generic-advice"/);
-  assert.equal(readFileSync(join(dir, 'AGENTS.md'), 'utf8'), GENERIC); // the copy to the twin still happens
   assert.equal(decision(hook('pre-tool.js', { session_id, tool_name: 'Write', tool_input: { file_path: 'CLAUDE.md', content: `${GENERIC}\n` }, cwd: dir }, ASK)), null);
 });
 
@@ -434,7 +472,7 @@ test('gate: nothing is recorded without a pending ask, nor in report mode', () =
   const session_id = `r-${Date.now()}-${Math.random()}`;
   const input = { file_path: 'CLAUDE.md', content: GENERIC };
   hook('pre-tool.js', { session_id, tool_name: 'Write', tool_input: input, cwd: dir }, { CLAUDE_PLUGIN_OPTION_GATE: 'report' });
-  hook('parity.js', { session_id, hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: input, cwd: dir }, { CLAUDE_PLUGIN_OPTION_GATE: 'report' });
+  hook('post-tool.js', { session_id, hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: input, cwd: dir }, { CLAUDE_PLUGIN_OPTION_GATE: 'report' });
   assert.ok(!existsSync(accepted(dir)));
 });
 
@@ -460,32 +498,6 @@ test('gate: an ask followed by the same edit with the gate off records nothing',
   assert.ok(!existsSync(accepted(dir)));
 });
 
-test('gate: a write approved at the parity prompt is not recorded as a gate approval', () => {
-  const dir = repoProject({ 'CLAUDE.md': 'a\n', 'AGENTS.md': 'a\n' });
-  const s = sessionId();
-  const input = { file_path: 'CLAUDE.md', content: GENERIC };
-  assert.equal(decision(preIn(dir, s, 'Write', input, ASK)), 'ask'); // the gate asks; denied
-  writeFileSync(join(dir, 'AGENTS.md'), 'changed by hand\n');
-  const out = preIn(dir, s, 'Write', input, ASK); // now parity asks, and the gate is not consulted
-  assert.equal(decision(out), 'ask');
-  assert.match(reason(out), /differ/);
-  assert.doesNotMatch(reason(out), /generic-advice/);
-  writeFileSync(join(dir, 'CLAUDE.md'), GENERIC); // approved
-  postIn(dir, s, 'Write', input, ASK);
-  assert.ok(!existsSync(accepted(dir)));
-});
-
-test('gate: when parity denies or asks, parity decides and the gate says nothing', () => {
-  const dir = repoProject({ 'CLAUDE.md': GOTCHA, 'AGENTS.md': 'theirs\n' });
-  const edit = pre(dir, 'Edit', { file_path: 'CLAUDE.md', old_string: GOTCHA, new_string: `${GOTCHA}${GENERIC}` }, ASK);
-  assert.equal(decision(edit), 'deny');
-  assert.doesNotMatch(reason(edit), /themis: \d+ of|generic-advice/);
-  const written = write(dir, `${GOTCHA}${GENERIC}`, 'CLAUDE.md', ASK);
-  assert.equal(decision(written), 'ask');
-  assert.match(reason(written), /differ/);
-  assert.doesNotMatch(reason(written), /themis: \d+ of|generic-advice/);
-});
-
 test('gate: a MultiEdit is judged on the rules its edits add', () => {
   const dir = repoProject({ 'CLAUDE.md': GOTCHA });
   const out = pre(dir, 'MultiEdit', { file_path: 'CLAUDE.md', edits: [{ old_string: GOTCHA, new_string: `${GOTCHA}${GENERIC}` }] }, ASK);
@@ -507,8 +519,9 @@ test('gate: outside a git repository an approval is not remembered', () => {
 
 test('manifest, hooks and skill are consistent', () => {
   const manifest = JSON.parse(readFileSync(join(root, '.claude-plugin', 'plugin.json'), 'utf8')) as Manifest;
-  assert.equal(manifest.version, '2.3.0');
-  assert.deepEqual(Object.keys(manifest.userConfig), ['claude_md_cap', 'parity', 'gate', 'gate_paths']);
+  assert.equal(manifest.version, '3.0.0');
+  assert.deepEqual(Object.keys(manifest.userConfig), ['claude_md_cap', 'main_file', 'gate', 'gate_paths']);
+  assert.equal((manifest.userConfig['main_file'] as { default?: string }).default, 'AGENTS.md');
   assert.equal((manifest.userConfig['gate_paths'] as { default?: boolean }).default, false);
   assert.equal((manifest.userConfig['gate'] as { default?: string }).default, 'report');
   const hooksJson = readFileSync(join(root, 'hooks', 'hooks.json'), 'utf8');
@@ -517,9 +530,8 @@ test('manifest, hooks and skill are consistent', () => {
   assert.ok(scripts.length > 0);
   for (const f of scripts) assert.ok(existsSync(join(root, f)), f);
   // `if` takes one rule, so each shell and each file name needs its own handler
-  for (const event of ['PreToolUse', 'PostToolUse'])
-    for (const rule of ['Bash(*CLAUDE*)', 'Bash(*AGENTS*)', 'PowerShell(*CLAUDE*)', 'PowerShell(*AGENTS*)'])
-      assert.ok(handlers[event]?.some((m) => m.hooks.some((h) => h.if === rule)), `${event} ${rule}`);
+  for (const rule of ['Bash(*CLAUDE*)', 'Bash(*AGENTS*)', 'PowerShell(*CLAUDE*)', 'PowerShell(*AGENTS*)'])
+    assert.ok(handlers['PreToolUse']?.some((m) => m.hooks.some((h) => h.if === rule)), rule);
   assert.deepEqual(readdirSync(join(root, 'skills')), ['themis']);
   assert.ok(!existsSync(join(root, 'agents')));
   const md = readFileSync(join(root, 'skills', 'themis', 'SKILL.md'), 'utf8').replace(/\r/g, '');
