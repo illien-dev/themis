@@ -11,6 +11,7 @@ export interface CaseMeta extends Turn {
   turns?: Turn[];
   language?: string;
   setup?: string;
+  cwd?: string; // directory of the fixture the session starts in; its root by default
   effort?: string;
   allowedTools?: string;
   maxTurns?: number;

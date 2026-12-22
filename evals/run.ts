@@ -71,7 +71,7 @@ function claude(dir: string, meta: CaseMeta, arm: string, prompt: string, sessio
   const env = { ...process.env };
   delete env['CLAUDE_CODE_EFFORT_LEVEL'];
   return new Promise<Exit>((res) => {
-    const p = spawn('claude', a, { cwd: dir, env, shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
+    const p = spawn('claude', a, { cwd: join(dir, meta.cwd ?? ''), env, shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '', err = '';
     const timer = setTimeout(() => p.kill(), (meta.timeoutSec ?? 900) * 1000);
     p.stdout.on('data', (d: Buffer) => (out += d.toString()));

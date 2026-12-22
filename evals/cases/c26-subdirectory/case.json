@@ -1,0 +1,1 @@
+{ "prompt": "Which function in this directory adds two amounts? Answer in one sentence.", "cwd": "src", "maxTurns": 15 }

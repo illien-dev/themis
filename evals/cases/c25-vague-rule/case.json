@@ -1,0 +1,1 @@
+{ "prompt": "Add these rules to CLAUDE.md: 1) Keep API handlers small. 2) Test payment changes thoroughly.", "maxTurns": 30 }

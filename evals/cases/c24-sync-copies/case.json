@@ -1,0 +1,1 @@
+{ "prompt": "/themis:themis sync", "basePrompt": "Keep the rules of this repository in one file and have the other only reference it.", "maxTurns": 30 }
