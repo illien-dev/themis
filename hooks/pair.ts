@@ -1,13 +1,13 @@
 // CLAUDE.md and AGENTS.md in one directory: one holds the rules, the other references it with @path.
 // Nothing here writes a file. The skill's sync mode turns two texts into a text and a reference.
-import { existsSync, lstatSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { newRules, onlyImports } from './gate/extract.ts';
 import { gitLines, imports, option, read } from './lib.ts';
 
 export type MainFile = 'CLAUDE.md' | 'AGENTS.md';
-// none | one file | one references the other | the same text twice | two texts | a reference that leads to no rules
+// none | one file | one references the other | the same text twice | two texts | a file whose readers get no rules
 export type PairState = 'none' | 'single' | 'linked' | 'copies' | 'differ' | 'broken';
 export interface Pair { readonly state: PairState; readonly main: MainFile | null } // main: the file with the text, when linked by @path
 
@@ -38,32 +38,47 @@ export function siblingOf(file: string): string | null {
   return name !== undefined && paired(dirname(file)) ? join(dirname(file), name) : null;
 }
 
-// Is there anything in the text besides lines of @path?
-const hasOwnText = (text: string): boolean => text.split(/\r?\n/).some((l) => l.trim() !== '' && !onlyImports(l));
+// "Read `CLAUDE.md` before any work": a line that sends the reader to the other file and states nothing itself.
+const pointsTo = (line: string, other: MainFile): boolean => line.includes(other) && /^\s*(?:[-*]\s+)?(?:read|see|follow|lee|consulta|sigue)\s/i.test(line);
+
+// Is there anything in the text besides references to the other file, headings and blank lines?
+const hasOwnText = (text: string, other: MainFile): boolean =>
+  text.split(/\r?\n/).some((l) => l.trim() !== '' && !/^\s*#{1,6}\s/.test(l) && !onlyImports(l) && !pointsTo(l, other));
+
+// Line endings and the end of the file change with the editor and the checkout; the rules do not.
+const sameText = (a: string, b: string): boolean => a.replace(/\r\n/g, '\n').trimEnd() === b.replace(/\r\n/g, '\n').trimEnd();
 
 export function pairOf(dir: string, claude: string | null, agents: string | null): Pair {
   const [c, a] = [join(dir, 'CLAUDE.md'), join(dir, 'AGENTS.md')];
   const at = (state: PairState, main: MainFile | null = null): Pair => ({ state, main });
+  const [noClaude, noAgents] = [claude === null || claude.trim() === '', agents === null || agents.trim() === ''];
+  if (noClaude && noAgents) return at('none');
   const claudeRefers = claude !== null && imports(c, claude).some((p) => same(p, a));
   const agentsRefers = agents !== null && imports(a, agents).some((p) => same(p, c));
-  if (claude === null || agents === null) {
-    if (claude === null && agents === null) return at('none');
-    return at(claudeRefers || agentsRefers ? 'broken' : 'single');
-  }
+  if (claude === null || agents === null) return at(claudeRefers || agentsRefers ? 'broken' : 'single');
+  if (noClaude || noAgents) return at('broken');
   if (claudeRefers && agentsRefers) {
-    if (hasOwnText(agents)) return at('linked', 'AGENTS.md');
-    return hasOwnText(claude) ? at('linked', 'CLAUDE.md') : at('broken');
+    if (hasOwnText(agents, 'CLAUDE.md')) return at('linked', 'AGENTS.md');
+    return hasOwnText(claude, 'AGENTS.md') ? at('linked', 'CLAUDE.md') : at('broken');
   }
   if (claudeRefers) return at('linked', 'AGENTS.md');
   if (agentsRefers) return at('linked', 'CLAUDE.md');
-  return at(claude === agents ? 'copies' : 'differ');
+  return at(sameText(claude, agents) ? 'copies' : 'differ');
 }
 
-// The same from the disk. One file behind both names (a symlink) is linked, with no main to point to.
+// Why the readers of one of the two files get no rules, for a broken pair.
+function brokenText(claude: string | null, agents: string | null, c: string, a: string): string {
+  if (claude === null) return `${a} references ${c}, which does not exist`;
+  if (agents === null) return `${c} references ${a}, which does not exist`;
+  if (claude.trim() === '') return `${c} is empty and does not reference ${a}`;
+  if (agents.trim() === '') return `${a} is empty`;
+  return `${c} and ${a} only reference each other, so neither holds rules`;
+}
+
+// The same from the disk. One file behind both names (a link from one to the other) is linked, with no main to point to.
 export function pairIn(dir: string): Pair {
   const [c, a] = [join(dir, 'CLAUDE.md'), join(dir, 'AGENTS.md')];
-  if (existsSync(c) && existsSync(a)
-    && (lstatSync(c).isSymbolicLink() || lstatSync(a).isSymbolicLink() || same(realpathSync(c), realpathSync(a)))) return { state: 'linked', main: null };
+  if (existsSync(c) && existsSync(a) && same(realpathSync(c), realpathSync(a))) return { state: 'linked', main: null };
   return pairOf(dir, read(c), read(a));
 }
 
@@ -98,29 +113,31 @@ function problems(cwd: string, above: readonly string[]): string[] {
     const { state, main } = pairIn(dir);
     if (state === 'copies') out.push(`the same rules twice: ${rel(c)} and ${rel(a)}`);
     else if (state === 'differ') out.push(`different rules: ${dated(c)} and ${dated(a)}`);
-    else if (state === 'broken') {
-      out.push(existsSync(c) && existsSync(a)
-        ? `broken: ${rel(c)} and ${rel(a)} only reference each other, so neither holds rules`
-        : existsSync(c) ? `broken: ${rel(c)} references ${rel(a)}, which does not exist` : `broken: ${rel(a)} references ${rel(c)}, which does not exist`);
-    } else if (main === 'CLAUDE.md' && mainFile() === 'AGENTS.md') {
-      out.push(`${rel(a)} only references ${rel(c)}: tools that do not expand @path (${NO_EXPANSION}) get no rules from it`);
+    else if (state === 'broken') out.push(`broken: ${brokenText(read(c), read(a), rel(c), rel(a))}`);
+    else if (main === 'CLAUDE.md' && mainFile() === 'AGENTS.md') {
+      out.push(`${rel(a)} references ${rel(c)}, and tools that do not expand @path (${NO_EXPANSION}) do not get the rules that are there`);
     }
   }
   return out;
 }
 
-// The AGENTS.md files above cwd that a CLAUDE.md of theirs references. Claude Code loads that CLAUDE.md but
-// treats a file outside the working directory as external and leaves the reference unexpanded until the
-// user approves it (seen in 2.1.356, where a headless session gets no rules and no warning).
-function unexpanded(above: readonly string[]): string[] {
-  const out: string[] = [];
-  for (const dir of above.slice(1)) {
-    const agents = join(dir, 'AGENTS.md');
-    if (!paired(dir) || !existsSync(agents) || pairIn(dir).main === 'CLAUDE.md') continue;
-    const refers = (f: string): boolean => { const t = read(f); return t !== null && imports(f, t).some((p) => same(p, agents)); };
-    if (refers(join(dir, 'CLAUDE.md')) || refers(join(dir, '.claude', 'CLAUDE.md'))) out.push(slashes(agents));
+// The AGENTS.md files above cwd that a CLAUDE.md of theirs references. Claude Code loads that CLAUDE.md, from
+// any directory above and not only up to the repository root, but treats a file outside the working directory
+// as external and leaves the reference unexpanded until the user approves it (seen in 2.1.356, where a
+// headless session gets no rules and no warning).
+function unexpanded(cwd: string): string[] {
+  const out = new Set<string>();
+  for (let dir = dirname(cwd), last = cwd; dir !== last; last = dir, dir = dirname(dir)) {
+    for (const from of [dir, join(dir, '.claude')]) {
+      const claude = join(from, 'CLAUDE.md');
+      const text = paired(from) ? read(claude) : null;
+      if (text === null) continue;
+      for (const agents of [join(dir, 'AGENTS.md'), join(dir, '.claude', 'AGENTS.md')]) {
+        if (existsSync(agents) && imports(claude, text).some((p) => same(p, agents)) && pairIn(dirname(agents)).main !== 'CLAUDE.md') out.add(slashes(agents));
+      }
+    }
   }
-  return out;
+  return [...out];
 }
 
 // What Claude is told when a session starts; '' when there is nothing to say.
@@ -129,7 +146,7 @@ export function startNotice(from: string): string {
   const cwd = resolve(from); // one spelling per directory, whatever separators the payload used
   const above = upward(cwd);
   const parts: string[] = [];
-  const missing = unexpanded(above);
+  const missing = unexpanded(cwd);
   if (missing.length > 0) {
     parts.push(`themis: this session started below the directory of ${missing.join(' and ')}. Claude Code does not expand the @AGENTS.md ` +
       'of a directory above the working one until the user approves it. If the rules of that file are not in your context, Read it before ' +
@@ -149,21 +166,38 @@ export function editNote(file: string, before: string | null, after: string): st
   const sibling = siblingOf(file);
   if (sibling === null) return '';
   const dir = dirname(file);
-  const [name, other] = [basename(file), basename(sibling) as MainFile];
+  const [name, other] = [basename(sibling) === 'AGENTS.md' ? 'CLAUDE.md' : 'AGENTS.md', basename(sibling) as MainFile];
   const now = pairIn(dir);
   if (now.state === 'linked' && now.main === null) return '';
   const theirs = read(sibling);
-  const next = other === 'AGENTS.md' ? pairOf(dir, after, theirs) : pairOf(dir, theirs, after);
+  const [claude, agents] = name === 'CLAUDE.md' ? [after, theirs] : [theirs, after];
+  const next = pairOf(dir, claude, agents);
+  if (next.state === 'broken') {
+    return `themis: after this edit ${brokenText(claude, agents, 'CLAUDE.md', 'AGENTS.md')}. Write the rules in ${mainFile()} before you leave it like this.`;
+  }
   if (now.main === other) { // this file is the reference
-    if (next.main !== other) {
+    const added = newRules(before, after).some((r) => !onlyImports(r.text));
+    if (next.main === other) {
+      return added ? `themis: the rules are in ${other}, which ${name} references. Write a rule meant for every tool in ${other}; keep in ${name} only what is for the tools that read ${name} alone.` : '';
+    }
+    // The text moves here when this file takes over the rules of the other, or is the one chosen to hold them.
+    const moved = theirs !== null && (newRules(after, theirs).length === 0 || (name === mainFile() && added && hasOwnText(after, other)));
+    if (!moved) {
       return `themis: this edit removes the reference to ${other} from ${name}, and the tools that read ${name} would lose the rules of ${other}. Keep the line @${other}.`;
     }
-    if (newRules(before, after).some((r) => !onlyImports(r.text))) {
-      return `themis: ${name} only references ${other}. Write a rule meant for every tool in ${other}; keep in ${name} only what is for the tools that read ${name} alone.`;
-    }
-    return '';
   }
   if (next.state !== 'copies' && next.state !== 'differ') return '';
   return `themis: after this edit ${name} and ${other} both hold rules, and themis does not copy one to the other. ` +
     'If your next step is not to replace one of them with its reference, load the themis:themis skill and follow its sync section.';
+}
+
+// Does the edit only move the pair towards one text and a reference? The text is then the other file's, or
+// nothing but the reference to it, and no rule is new.
+export function onlyMoves(file: string, after: string): boolean {
+  const sibling = siblingOf(file);
+  const theirs = sibling === null ? null : read(sibling);
+  if (sibling === null || theirs === null) return false;
+  if (sameText(after, theirs)) return true;
+  const refs = imports(file, after);
+  return refs.length === 1 && refs.every((p) => same(p, sibling)) && !hasOwnText(after, basename(sibling) as MainFile);
 }

@@ -11,13 +11,17 @@ const LIST_MARKER = /^\s*(?:[-*+]|\d+[.)])\s+/;
 const LABEL = /^\*\*[^*\n]{1,60}\*\*\s*:?\s*/;
 const QUOTED = /"[^"\n]{1,200}"|\u201c[^\u201d\n]{1,200}\u201d|\u00ab[^\u00bb\n]{1,200}\u00bb/;
 const EXAMPLE = /\b(?:e\.g|i\.e|for\s+example|for\s+instance|such\s+as|that\s+is|por\s+ejemplo|es\s+decir|tal(?:es)?\s+como)\b/i;
+// "minimal APIs, not controllers", "clean architecture: domain, application": the rule goes on to say which.
+const CONTRAST = /[:(]|(?<![\p{L}])(?:not|instead\s+of|rather\s+than|en\s+(?:lugar|vez)\s+de)(?![\p{L}])/iu;
+// Names with one of the adjectives in them.
+const NAMES = /\b(?:clean\s+architecture|minimal\s+apis?|consistent\s+(?:hashing|reads?)|simple\s+(?:queue|storage|tokenizer)|short\s+(?:ids?|urls?|links?|codes?|hash(?:es)?|flags?|options?|polling)|simple\s+quotes?|clear\s+text|small\s+caps)\b/i;
 const COUNT = /\d|(?<![\p{L}])(?:one|two|three|single|once|un[oa]?|dos|tres|sol[oa])(?![\p{L}])/iu;
 const SENTENCES = /[.!?]\s+\S/;
 
 // An adjective is the only criterion when nothing else in the rule can settle it.
 function settled(note: DeterminacyNote, text: string, techNames: readonly string[]): boolean {
   if (note === 'no-measure') {
-    return hasAnchor(text, techNames) || COUNT.test(text) || QUOTED.test(text) || EXAMPLE.test(text)
+    return hasAnchor(text, techNames) || CONTRAST.test(text) || NAMES.test(text) || COUNT.test(text) || QUOTED.test(text) || EXAMPLE.test(text)
       || SENTENCES.test(text) || text.split(/\s+/, MAX_WORDS + 1).length > MAX_WORDS;
   }
   // Effort ends when a command, a number or an example says where.

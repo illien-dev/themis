@@ -2,7 +2,7 @@
 // the rule gate on what an edit adds, and tell Claude when an edit leaves rules in both CLAUDE.md and AGENTS.md.
 import { basename, resolve } from 'node:path';
 import { run, emit, option, gatePaths, read, tokenCount, RULE_FILE, writesRuleFile } from "./lib.js";
-import { editNote } from "./pair.js";
+import { editNote, onlyMoves, siblingOf } from "./pair.js";
 import { newRules } from "./gate/extract.js";
 import { readFacts } from "./gate/facts.js";
 import { formatAsk, formatNotes } from "./gate/format.js";
@@ -29,9 +29,10 @@ function checkCap(file, toolInput) {
     const cap = Number(option('claude_md_cap', '2500'));
     if (!cap)
         return false;
-    const { own, imported, total } = tokenCount(file, applyEdits(file, toolInput));
-    if (total <= cap)
-        return false;
+    const after = applyEdits(file, toolInput);
+    const { own, imported, total } = tokenCount(file, after);
+    if (total <= cap || onlyMoves(file, after))
+        return false; // a file already over the cap can still become one text and a reference
     const before = read(file);
     if (before !== null && total < tokenCount(file, before).total)
         return false; // shrinking is allowed
@@ -55,7 +56,10 @@ function checkGate(input, file, after) {
     const mode = effectiveMode(input);
     if (mode === 'off')
         return SILENT;
-    const added = newRules(read(file), after);
+    // A rule the other file of the pair already has is moved, not new.
+    const sibling = siblingOf(file);
+    const elsewhere = new Set(newRules(sibling === null ? null : read(sibling), after).map((r) => r.text));
+    const added = newRules(read(file), after).filter((r) => elsewhere.has(r.text));
     if (added.length === 0)
         return SILENT;
     const facts = readFacts(file);

@@ -22,6 +22,8 @@ The base column of c13 to c15 is from 2026-11-12, on Claude Code 2.1.322; that o
 
 **c25 shows no gain in noticing a vague rule.** Without the plugin the model also wrote the two rules as given, called both vague and asked for specifics, 3 of 3. The one difference is where they went: without the plugin, into `CLAUDE.md` under the import, where no other tool reads them; with it, into `AGENTS.md`. The first version of the grader failed the base runs because it only counted question marks; it was corrected and the six saved runs were graded again. A less capable model, or a rule file edited in the middle of other work, was not tried.
 
+The hooks and the word lists were corrected after these runs, following a review; the skill text was not. The corrections have unit tests; of the session cases, c21, c24 and c26 were run once more on the corrected code and passed.
+
 **c26 is the case the reference makes worse.** With two copies a session in a subdirectory got the rules from `CLAUDE.md`. With the reference Claude Code leaves `@AGENTS.md` unexpanded there, and only the notice at session start makes up for it.
 
 ## What these numbers do not cover
@@ -213,7 +215,7 @@ Of the 18 rules that carry the note now, 13 were labelled keep, 3 cut, 1 rewrite
 
 ### What the gate numbers do not cover
 
-- **The determinacy notes were not measured blind.** On the 2,722 rules of both corpora the four notes of 3.0.0 appear 11 times; read one by one by their author, 10 were right and 1 debatable ("when unsure say "I don't know""). The patterns had been adjusted with these corpora in view. They interrupt nothing, and the precision, false-cut and coverage figures above are the same with them.
+- **The determinacy notes were not measured blind.** On the 2,722 rules of both corpora the gate gives the four notes of 3.0.0 9 times; read one by one by their author, 8 were right and 1 debatable ("when unsure say "I don't know""). The patterns had been adjusted with these corpora in view, and neither corpus has rules in Spanish. They interrupt nothing, and the precision, false-cut and coverage figures above are the same with them.
 - **The labels have not been reviewed by the user.** The plan has a review step: a sample of 30 labels, plus every case where the gate interrupts and the label says keep. It has not been done for either corpus, so every number above is provisional until it is. The disagreement on bare titles has to be settled there.
 - **One label per rule.** No rule was labelled twice, so the agreement between labellers is unknown; the tail-of-path cases of the first corpus and the titles of the second show it is not perfect.
 - **The session evals say nothing about the gate's accuracy.** They were re-run for 3.0.0 (top of this file), with graders that follow its verdicts.

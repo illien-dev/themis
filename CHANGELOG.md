@@ -17,12 +17,14 @@ One file holds the rules and the other references it. themis no longer copies, c
 - Four notes on rules nobody could check: `no-measure`, `open-effort`, `no-signal` and `needs-enforcement`, in English and Spanish. Each names the words and what to ask you for. They never interrupt an edit. `check --json` has them as `findings`, and `gate report` counts them.
 - The skill asks for the missing fact when it cannot think of a case that follows a rule and one that breaks it, and does not make one up.
 - A session that starts in a subdirectory is told to read the `AGENTS.md` above it. Claude Code leaves that reference unexpanded until you approve it, without a warning in headless sessions.
-- Notes on an edit that leaves rules in both files, adds a rule to the file that only references, or removes the reference.
+- Notes on an edit that leaves rules in both files or in neither, adds a rule to the file with the reference, or removes the reference.
 - Session evals c24 (two copies become one text), c25 (vague rules) and c26 (a session in a subdirectory).
 
 ### Changed
 
-- The start notice reports the same text twice, two texts, a broken reference, and an `AGENTS.md` that only references `CLAUDE.md`. A reference is no longer reported as a problem.
+- The start notice reports the same text twice, two texts, a file whose readers get no rules, and an `AGENTS.md` that references `CLAUDE.md`. A reference is no longer reported as a problem.
+- The cap lets a rule file that is already over it move to the other file of the pair, so an oversized pair can become one text.
+- The gate does not judge a rule again when it moves from one file of the pair to the other.
 - A paragraph of nothing but `@path` lines carries no notes.
 
 ### Removed

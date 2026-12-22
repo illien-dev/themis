@@ -77,7 +77,7 @@ In Claude Code:
 > [!IMPORTANT]
 > themis needs Node.js 18 or later on your `PATH`. Nothing is built at install.
 
-Then run `/themis:themis` once in each repository. It writes the two files, or reviews the ones you have. If you come from a version that kept two copies, run `/themis:themis sync`.
+Then run `/themis:themis` once in each repository. It writes the two files, or reviews the ones you have. If you have only one of the two, or two copies from an earlier version, run `/themis:themis sync`.
 
 <details><summary><b>Updates</b></summary>
 

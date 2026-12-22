@@ -29,12 +29,12 @@ const NOTED: Record<string, readonly string[]> = {
     '- Ten cuidado con la base de datos', '- Prueba los cambios a fondo', '- Revisa cuidadosamente cada migración',
   ],
   'no-signal': [
-    '- Do not spend more than 10 minutes on a task', '- Commit every 30 minutes', '- If you are not sure, ask', '- When in doubt, ask', '- Only edit when you are 90% confident',
+    '- Do not spend more than 10 minutes on a task', '- Usa menos de 5.000 tokens por respuesta', '- Commit every 30 minutes', '- Report your progress every 10 minutes', '- Save your work every 60 minutes', '- If you are not sure, ask', '- When in doubt, ask', '- Only edit when you are 90% confident',
     '- From now on, write commits in English', '- Compact when your context reaches 80%', '- Use fewer than 5,000 tokens per answer',
     '- A partir de ahora, responde en español', '- Si no estás seguro, pregunta', '- No dediques más de 10 minutos a una tarea',
   ],
   'needs-enforcement': [
-    '- Stop and wait for approval before deploying', '- Never deploy without explicit approval', '- Do not proceed until the user confirms', '- Ask before deleting data',
+    '- Stop and wait for approval before deploying', '- You must stop and ask when a migration fails', '- Nunca despliegues sin mi permiso', '- Never deploy without explicit approval', '- Do not proceed until the user confirms', '- Ask before deleting data',
     '- Refuse to edit generated files', '- Snapshot updates need explicit user approval', '- Pide permiso antes de borrar datos', '- No sigas sin confirmación', '- Pregunta antes de borrar datos',
   ],
 };
@@ -54,6 +54,18 @@ test('a rule somebody could check, or that only looks like one of these, gets no
     '- Use the appropriate array for each region', '- The cron job runs every 5 minutes', '- Keep track of small invoices in the ledger',
     '- Share state between sessions through Redis', '- This endpoint requires admin permission', '- Be careful: the staging database is shared with QA',
     '- Be careful not to import from the server bundle', '- Refresh tokens expire after 30 minutes', '- El botón de parar cancela el trabajo',
+    // what the product does, not what the agent is told
+    '- Usa comillas simples.', '- The context is always the first argument.', '- Save drafts every 30 seconds.', '- Push metrics every 30 seconds.',
+    '- The API returns 403 without permission.', '- El endpoint devuelve 403 sin permiso.', '- The worker must stop immediately on SIGTERM.',
+    '- Deleting an account requires user consent.', '- The dialog must wait for user confirmation.', '- El contexto llega como primer argumento.',
+    '- Update the cache every 5 minutes.', '- Guarda el borrador cada 30 segundos.', '- The context exceeds the page when a modal opens.',
+    '- Never return user data without permission checks.', '- Users should be careful with this flag: it wipes the cache.', '- Refuse connections from unknown hosts.',
+    '- Create a small wrapper around fetch for every client.', '- Add clear error codes to the OpenAPI file.', '- Use a consistent snapshot when exporting.',
+    '- Verify webhook signatures carefully crafted by Stripe.', '- Use 5,000 tokens as the chunk size for embeddings.', '- The prompt uses 2000 tokens at most.',
+    '- No se puede borrar una factura sin aprobación del contable.',
+    // the adjective belongs to a name, or the rule says what it means
+    '- Use clean architecture: domain, application, infrastructure.', '- Use minimal APIs, not controllers.', '- Use consistent hashing for the shard router.',
+    '- Use short IDs in URLs.', '- Use short polling, never websockets.', '- Use simple quotes in shell scripts.', '- Usa nombres cortos en lugar de siglas.',
     '# Keep it small', '```\nstop and ask\n```',
   ]) assert.deepEqual(notes(r), [], r);
 });

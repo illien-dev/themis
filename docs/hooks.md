@@ -11,13 +11,13 @@ As of Claude Code v2.1.277, from the [memory documentation](https://code.claude.
 | `AGENTS.md` and no `CLAUDE.md` or `CLAUDE.local.md` in the working directory or above it | `AGENTS.md` |
 | `AGENTS.md` and a `CLAUDE.md` or `CLAUDE.local.md` | the `CLAUDE.md` files only |
 
-So `CLAUDE.md` has to exist and lead to the rules, and one line is enough: `@AGENTS.md`. Claude Code puts the text of `AGENTS.md` in its place. Leaving `CLAUDE.md` out also works in recent versions, until somebody adds a `CLAUDE.local.md` or a `CLAUDE.md` in a directory above, and then `AGENTS.md` is no longer read.
+So `CLAUDE.md` has to exist and lead to the rules, and one line is enough: `@AGENTS.md`. Claude Code puts the text of `AGENTS.md` in its place. Do not count on `AGENTS.md` alone: by the table it is no longer read once there is a `CLAUDE.local.md`, or a `CLAUDE.md` in a directory above, and in 4 sessions run here on 2.1.356 it was not read at all. Those ran below a home directory with a `~/.claude/CLAUDE.md`, which may be the reason; that was not isolated.
 
 The rules are loaded once. With **Project instructions** set to `claude-md-and-agents-md` in `/config`, Claude Code loads both files, and skips an `AGENTS.md` that `CLAUDE.md` imports.
 
 ## The size cap
 
-An `Edit`, `Write` or `MultiEdit` that would take `CLAUDE.md`, `AGENTS.md` or `CLAUDE.local.md` past about 2,500 tokens is denied, with instructions to condense instead. Files pulled in with `@path` count toward the total. An edit that shrinks a file already over the cap is allowed.
+An `Edit`, `Write` or `MultiEdit` that would take `CLAUDE.md`, `AGENTS.md` or `CLAUDE.local.md` past about 2,500 tokens is denied, with instructions to condense instead. Files pulled in with `@path` count toward the total. An edit that shrinks a file already over the cap is allowed, and so is one that only moves its text to the other file of the pair or leaves the reference in its place.
 
 Shell commands that write to those files (`>`, `>>`, `tee`, `sed -i`, `perl -i`, `Set-Content`, `Add-Content`, `Out-File`) are denied, so the cap can't be bypassed from the shell.
 
@@ -54,12 +54,12 @@ The default is `AGENTS.md` because a reference only works in a tool that expands
 
 **The hooks never write either file.** They read the pair and tell Claude when it is not one text and a reference to it. Nothing is denied over it.
 
-- At session start, for every pair of the project: the working directory up to the repository root, and every directory below it (from `git ls-files`, so ignored directories are skipped). Outside a git repository only the working directory is checked, so a session opened in your home directory says nothing about the projects under it. Reported are the same text twice, two different texts, a reference to a file that does not exist, and an `AGENTS.md` that only references `CLAUDE.md` when you did not choose that.
-- On an edit: when both files hold rules after it, when a rule goes into the file that only references, and when the edit removes the reference.
+- At session start, for every pair of the project: the working directory up to the repository root, and every directory below it (from `git ls-files`, so ignored directories are skipped). Outside a git repository only the working directory is checked, so a session opened in your home directory says nothing about the projects under it. Reported are the same text twice, two different texts, a file whose readers get no rules (it is empty, references a file that does not exist, or both only reference each other), and an `AGENTS.md` that references `CLAUDE.md` when you did not choose that.
+- On an edit: when both files or neither hold rules after it, when a rule goes into the file with the reference, and when the edit removes the reference.
 
 `/themis:themis sync` turns two texts into one and a reference. If they differ it shows you the lines only each one has and asks which text is right.
 
-**Sessions that start in a subdirectory.** Claude Code loads the `CLAUDE.md` of the directories above, but treats a file outside the working directory as external: its `@AGENTS.md` is not expanded until you approve it in a dialog. In a headless session there is no dialog, so on 2.1.356 the rules were missing without a warning (0 of 3 runs followed a rule of that file). When a session starts below such a pair, themis tells Claude to read the file, and then 3 of 3 did.
+**Sessions that start in a subdirectory.** Claude Code loads the `CLAUDE.md` of the directories above, but treats a file outside the working directory as external: its `@AGENTS.md` is not expanded until you approve it in a dialog. In a headless session there is no dialog, so on 2.1.356 the rules were missing without a warning (0 of 3 runs followed a rule of that file). When a session starts below such a pair, themis tells Claude to read the file, and then 3 of 3 did. For this it looks in every directory above, also outside the repository, since Claude Code loads `CLAUDE.md` from all of them. If you declined that dialog on purpose, set `main_file` to `off`.
 
 What is covered:
 
@@ -69,7 +69,7 @@ What is covered:
 | `.claude/CLAUDE.md` and `.claude/AGENTS.md` in a project | yes | yes |
 | `CLAUDE.local.md` | yes | no. It is personal and uncommitted |
 | `~/.claude/CLAUDE.md` and the managed-policy `CLAUDE.md` | yes | no. Those directories belong to Claude Code |
-| A symlink from one to the other | yes | left alone: it is one file already |
+| A symlink from one to the other | yes | left alone: it is one file already. A link to some other file is read like any file |
 
 Limits worth knowing:
 

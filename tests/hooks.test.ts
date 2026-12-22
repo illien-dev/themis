@@ -182,16 +182,56 @@ test('pair: a rule added to the file that only references is pointed to the one 
   const dir = project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': 'rules\n' });
   const out = write(dir, '@AGENTS.md\n\n- Dates are UTC.\n');
   assert.equal(decision(out), null);
-  assert.match(context(out), /CLAUDE\.md only references AGENTS\.md/);
+  assert.match(context(out), /rules are in AGENTS\.md, which CLAUDE\.md references/);
   assert.equal(write(dir, 'rules\n- Dates are UTC.\n', 'AGENTS.md'), null);
   // the other way round
   const other = project({ 'CLAUDE.md': 'rules\n', 'AGENTS.md': '@CLAUDE.md\n' });
-  assert.match(context(write(other, '@CLAUDE.md\n\n- Dates are UTC.\n', 'AGENTS.md')), /AGENTS\.md only references CLAUDE\.md/);
+  assert.match(context(write(other, '@CLAUDE.md\n\n- Dates are UTC.\n', 'AGENTS.md')), /rules are in CLAUDE\.md, which AGENTS\.md references/);
 });
 
 test('pair: an edit that drops the reference is pointed out', () => {
   const dir = project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': 'rules\n' });
   assert.match(context(pre(dir, 'Edit', { file_path: 'CLAUDE.md', old_string: '@AGENTS.md', new_string: 'See AGENTS.md' })), /removes the reference/);
+});
+
+test('pair: an edit that leaves no file with rules is pointed out', () => {
+  const linked = project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': 'rules\n' });
+  assert.match(context(write(linked, '@CLAUDE.md\n', 'AGENTS.md')), /only reference each other/);
+  assert.match(context(write(project({ 'CLAUDE.md': 'rules\n' }), '@AGENTS.md\n')), /references AGENTS\.md, which does not exist/);
+});
+
+test('pair: moving the text to the other file is not taken for a lost reference', () => {
+  // the order the skill asks for: the main file first, the reference second
+  const toAgents = project({ 'CLAUDE.md': '- Dates are UTC.\n', 'AGENTS.md': '@CLAUDE.md\n' });
+  const toClaude = project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': '- Dates are UTC.\n' });
+  for (const [dir, file, env] of [[toAgents, 'AGENTS.md', undefined], [toClaude, 'CLAUDE.md', MAIN_CLAUDE]] as const) {
+    for (const text of ['- Dates are UTC.\n', '- Dates are UTC.\n- Amounts are cents.\n']) {
+      const ctx = context(write(dir, text, file, env));
+      assert.match(ctx, BOTH, file);
+      assert.doesNotMatch(ctx, /removes the reference/);
+    }
+  }
+  // the main file may get a shorter text than the one it takes over
+  assert.match(context(write(toAgents, '- All dates: UTC.\n', 'AGENTS.md')), BOTH);
+});
+
+test('cap: a rule file over the cap can still be moved, and only moved', () => {
+  const big = '- Dates are stored as UTC.\n'.repeat(500);
+  const copies = project({ 'CLAUDE.md': big, 'AGENTS.md': big });
+  assert.equal(write(copies, '@AGENTS.md\n'), null);
+  assert.equal(write(copies, '@CLAUDE.md\n\nRead `CLAUDE.md` before any work: it holds the project rules.\n', 'AGENTS.md', MAIN_CLAUDE), null);
+  const single = project({ 'CLAUDE.md': big.replace(/\n/g, '\r\n') });
+  assert.notEqual(decision(write(single, big, 'AGENTS.md')), 'deny');
+  assert.equal(decision(write(single, `${big}- One more.\n`, 'AGENTS.md')), 'deny');
+  assert.equal(decision(write(project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': big }), '@AGENTS.md\n- One more.\n')), 'deny');
+  assert.equal(decision(write(project({ 'docs/big.md': big }), '@docs/big.md\n')), 'deny'); // another import is not a move
+});
+
+test('gate: a rule the pair already has is not new in the other file', () => {
+  const dir = project({ 'CLAUDE.md': '- Write clean code.\n' });
+  const env = { CLAUDE_PLUGIN_OPTION_GATE: 'ask' };
+  assert.notEqual(decision(write(dir, '- Write clean code.\n', 'AGENTS.md', env)), 'ask');
+  assert.equal(decision(write(dir, '- Write clean code.\n- Follow best practices.\n', 'AGENTS.md', env)), 'ask');
 });
 
 test('pair: the cap decides before the pair speaks', () => {
@@ -205,10 +245,10 @@ test('pair: the note about the pair goes with what the gate says', () => {
   const added = '@AGENTS.md\n\n- Write clean code.\n';
   const report = write(dir, added, 'CLAUDE.md', { CLAUDE_PLUGIN_OPTION_GATE: 'report' });
   assert.match(context(report), /generic-advice/);
-  assert.match(context(report), /only references/);
+  assert.match(context(report), /which CLAUDE\.md references/);
   const ask = write(dir, added, 'CLAUDE.md', { CLAUDE_PLUGIN_OPTION_GATE: 'ask' });
   assert.equal(decision(ask), 'ask');
-  assert.match(context(ask), /only references/);
+  assert.match(context(ask), /which CLAUDE\.md references/);
 });
 
 test('start: silent for a reference, a single file or none', () => {
@@ -232,9 +272,9 @@ test('start: a reference to nothing is reported', () => {
   assert.match(context(start(project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': '@CLAUDE.md\n' }))), /broken: CLAUDE\.md and AGENTS\.md only reference each other/);
 });
 
-test('start: AGENTS.md that only references CLAUDE.md is reported unless the user chose it', () => {
+test('start: AGENTS.md that references CLAUDE.md is reported unless the user chose it', () => {
   const dir = project({ 'CLAUDE.md': 'a\n', 'AGENTS.md': '@CLAUDE.md\n' });
-  assert.match(context(start(dir)), /AGENTS\.md only references CLAUDE\.md: .*Codex/);
+  assert.match(context(start(dir)), /AGENTS\.md references CLAUDE\.md, .*Codex/);
   assert.equal(start(dir, MAIN_CLAUDE), null);
 });
 
@@ -251,6 +291,31 @@ test('start: below the directory of a reference, Claude is told to read the file
   assert.equal(start(join(repoProject({ 'CLAUDE.md': 'a\n', 'AGENTS.md': '@CLAUDE.md\n', 'src/x.js': '' }), 'src'), MAIN_CLAUDE), null);
   const dot = repoProject({ '.claude/CLAUDE.md': '@../AGENTS.md\n', 'AGENTS.md': 'a\n', 'src/x.js': '' });
   assert.match(context(start(join(dot, 'src'))), /AGENTS\.md/);
+});
+
+test('start: the file above is found outside git, above the repository and in .claude/', () => {
+  const has = (from: string, path: string): void => {
+    assert.ok(context(start(from)).replace(/\\/g, '/').toLowerCase().includes(`/${path}`.toLowerCase()), `${from}: ${path}`);
+  };
+  const plain = project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': 'a\n', 'src/x.js': '' });
+  has(join(plain, 'src'), 'AGENTS.md');
+  const inner = project({ 'CLAUDE.md': '@AGENTS.md\n', 'AGENTS.md': 'a\n', 'repo/src/x.js': '' });
+  git(join(inner, 'repo'), 'init', '-q');
+  has(join(inner, 'repo'), 'AGENTS.md');
+  has(join(inner, 'repo', 'src'), 'AGENTS.md');
+  has(join(repoProject({ '.claude/CLAUDE.md': '@AGENTS.md\n', '.claude/AGENTS.md': 'a\n', 'src/x.js': '' }), 'src'), '.claude/AGENTS.md');
+  // what is above is only read for this: two texts there are not this project's to report
+  assert.equal(start(join(project({ 'CLAUDE.md': 'a\n', 'AGENTS.md': 'b\n', 'src/x.js': '' }), 'src')), null);
+});
+
+test('start: an empty file beside the rules is reported', () => {
+  assert.match(context(start(project({ 'CLAUDE.md': '', 'AGENTS.md': 'a\n' }))), /broken: CLAUDE\.md is empty/);
+});
+
+test('start: a link to some other file is not a pair', (t) => {
+  const dir = project({ 'shared/rules.md': 'other\n', 'AGENTS.md': 'rules\n' });
+  try { symlinkSync(join(dir, 'shared', 'rules.md'), join(dir, 'CLAUDE.md')); } catch { t.skip('symlinks are not available here'); return; }
+  assert.match(context(start(dir)), /different rules/);
 });
 
 test('start: a symlinked pair says nothing', (t) => {

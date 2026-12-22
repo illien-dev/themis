@@ -25,18 +25,18 @@ Negative rules ("don't use X") are never cut by question 1, and "use pnpm, not n
 
 ## Rules nobody could check
 
-A model follows a rule more reliably when the rule says what following it looks like. Four fixed checks look for wording that does not, in English and Spanish, and name the words and what to ask for:
+The guides of the model vendors ask for rules that say what following them looks like. Four fixed checks look for wording that does not, in English and Spanish, and name the words and what to ask for:
 
 | Note | What it finds | Example | What is missing |
 |---|---|---|---|
 | `no-measure` | an adjective is the only criterion | "Keep dependencies minimal" | a limit, a command or an example |
 | `open-effort` | an effort with no end | "Test your changes thoroughly" | which check, on what, and when it is done |
 | `no-signal` | a trigger the model cannot perceive: a clock, its token count, its own certainty | "If you are not sure, ask" | a fact it can see, such as a failing command |
-| `needs-enforcement` | an order to stop or to ask first | "Never deploy without explicit approval" | a permission rule, a hook or a CI check; the text alone does not hold it |
+| `needs-enforcement` | an order to stop or to ask first | "Never deploy without explicit approval" | a permission rule, a hook or a CI check, since the model can go on in spite of the text |
 
 They are notes on a rule that is kept. They never interrupt an edit and never mean the rule is wrong. A limit, a command, a name or an example in the rule settles the first; a command, a number or an example the second.
 
-The word lists see little. On the 2,722 rules of the two held-out corpora they gave 11 notes; read one by one, 10 were right and 1 debatable. The patterns were adjusted with those corpora in view, so that is not a blind result, and it says nothing about the vague rules they miss. That is why the skill does the larger part: for each new rule it thinks of one case that follows it and one that breaks it, and when it cannot without inventing a fact, it asks you for that fact.
+The word lists see little. On the 2,722 rules of the two held-out corpora the gate gave 9 of these notes; read one by one, 8 were right and 1 debatable. The patterns were adjusted with those corpora in view, so that is not a blind result, and it says nothing about the vague rules they miss. Those corpora have no rules in Spanish, so the Spanish patterns are tested only on examples written for them. That is why the skill does the larger part: for each new rule it thinks of one case that follows it and one that breaks it, and when it cannot without inventing a fact, it asks you for that fact.
 
 ## Modes
 

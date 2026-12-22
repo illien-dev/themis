@@ -19,10 +19,17 @@ test('the state of a pair follows from the two texts', () => {
     ['a\n', '@CLAUDE.md\n\nRead `CLAUDE.md` before any work.\n', 'linked', 'CLAUDE.md'],
     ['a\n', 'a\n', 'copies', null],
     ['a\n', 'b\n', 'differ', null],
+    ['a\r\nb\r\n', 'a\nb', 'copies', null], // a checkout can change the line endings of one of them
+    ['', 'a\n', 'broken', null], // the tools that read the empty one get nothing
+    ['a\n', ' \n', 'broken', null],
+    ['@AGENTS.md\n', '', 'broken', null],
+    ['', '', 'none', null],
     ['see `@AGENTS.md`\n', 'a\n', 'differ', null], // a code span does not import
     ['@AGENTS.md\n', null, 'broken', null],
     [null, '@CLAUDE.md\n', 'broken', null],
     ['@AGENTS.md\n', '@CLAUDE.md\n', 'broken', null],
+    ['@AGENTS.md\n', '@CLAUDE.md\n\nRead `CLAUDE.md` before any work: it holds the project rules.\n', 'broken', null],
+    ['# Rules\n\n@AGENTS.md\n', '# Rules\n\n@CLAUDE.md\n', 'broken', null],
     ['@AGENTS.md\n', 'a\n@CLAUDE.md\n', 'linked', 'AGENTS.md'], // they reference each other, but one has the text
   ];
   for (const [claude, agents, state, main] of cases) {
