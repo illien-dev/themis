@@ -5,6 +5,7 @@ import { q5 } from "./checks/q5.js";
 import { q6 } from "./checks/q6.js";
 import { q7, unresolvedReference } from "./checks/q7.js";
 import { loadAccepted } from "./accepted.js";
+import { onlyImports } from "./extract.js";
 import { TECH } from "./tables/alias.js";
 import { ABSOLUTE, citedPaths, citedScripts, hasAnchor, hasReason, mentionsAny, ruleHash, spans } from "./text.js";
 // Every spelling of every technology the alias table knows; one array so compiled matchers are reused.
@@ -27,7 +28,7 @@ function mentionsKnownThing(rule, facts, ctx) {
     return citedPaths(text).some((p) => facts.files.has(p));
 }
 function notesFor(rule, facts, ctx) {
-    if (rule.kind === 'heading')
+    if (rule.kind === 'heading' || onlyImports(rule.text))
         return [];
     const notes = [];
     if (!mentionsKnownThing(rule, facts, ctx))

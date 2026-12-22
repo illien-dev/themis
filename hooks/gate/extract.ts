@@ -13,6 +13,9 @@ export function normalize(text: string): string {
   return text.replace(/\r\n?/g, '\n').replace(/\s+/g, ' ').trim();
 }
 
+// Nothing but @path references: it pulls files in and states no rule of its own.
+export const onlyImports = (text: string): boolean => /^\s*(?:@\S+\s*)+$/.test(text);
+
 // Splits a markdown file into the units a rule gate judges. Only level-1 headings
 // are rules; fenced blocks hide their content and join the paragraph that leads in.
 export function parseRules(markdown: string): Rule[] {

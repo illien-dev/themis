@@ -5,6 +5,7 @@ import { q5 } from './checks/q5.ts';
 import { q6 } from './checks/q6.ts';
 import { q7, unresolvedReference } from './checks/q7.ts';
 import { loadAccepted } from './accepted.ts';
+import { onlyImports } from './extract.ts';
 import { TECH } from './tables/alias.ts';
 import { ABSOLUTE, citedPaths, citedScripts, hasAnchor, hasReason, mentionsAny, ruleHash, spans } from './text.ts';
 import type { Facts } from './facts.ts';
@@ -57,7 +58,7 @@ function mentionsKnownThing(rule: Rule, facts: Facts, ctx: Context): boolean {
 }
 
 function notesFor(rule: Rule, facts: Facts, ctx: Context): Note[] {
-  if (rule.kind === 'heading') return [];
+  if (rule.kind === 'heading' || onlyImports(rule.text)) return [];
   const notes: Note[] = [];
   if (!mentionsKnownThing(rule, facts, ctx)) notes.push('no-evidence');
   if (!hasAnchor(rule.text, ctx.techNames)) notes.push('no-anchor');

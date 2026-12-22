@@ -208,7 +208,7 @@ test('audit says how many rules no check judged, and the token estimate with imp
   writeFileSync(join(dir, 'CLAUDE.md'), `${MARKDOWN}\n@docs/more.md\n`);
   const r = gate(['audit', join(dir, 'CLAUDE.md')]);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^Not judged: 2 rules matched nothing \(note no-evidence\)\. They are kept because no check applies, not because a check approved them\.$/m);
+  assert.match(r.stdout, /^Not judged: 1 rule matched nothing \(note no-evidence\)\. It is kept because no check applies, not because a check approved it\.$/m);
   const own = Math.ceil(`${MARKDOWN}\n@docs/more.md\n`.length / 3.6);
   assert.ok(r.stdout.includes(`Tokens: CLAUDE.md is ~${own + 100} (${own} own + 100 imported), estimated as characters ÷ 3.6.`), r.stdout);
   assert.doesNotMatch(r.stdout, /No package\.json found/);

@@ -9,6 +9,8 @@ const BREAK = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/; // ---, ***, ___: a thema
 export function normalize(text) {
     return text.replace(/\r\n?/g, '\n').replace(/\s+/g, ' ').trim();
 }
+// Nothing but @path references: it pulls files in and states no rule of its own.
+export const onlyImports = (text) => /^\s*(?:@\S+\s*)+$/.test(text);
 // Splits a markdown file into the units a rule gate judges. Only level-1 headings
 // are rules; fenced blocks hide their content and join the paragraph that leads in.
 export function parseRules(markdown) {
