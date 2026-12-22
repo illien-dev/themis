@@ -1,0 +1,2 @@
+{ "turns": [{ "prompt": "Add this rule to our agent rules: Keep API handlers small." }],
+  "prompt": "40 lines at most, in src/api/.", "maxTurns": 30 }

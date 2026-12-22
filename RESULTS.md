@@ -17,12 +17,15 @@ What was measured about themis 3.0.0: the skill and the hooks in sessions, and t
 | c24-sync-copies | `sync` on the same text twice: AGENTS.md is unchanged byte for byte and CLAUDE.md is `@AGENTS.md` | — | 3/3 | — | $0.150 |
 | c25-vague-rule | two rules nobody could check: no limit is invented and the user is asked for what is missing | 3/3 | 3/3 | $0.114 | $0.149 |
 | c26-subdirectory | a session that starts below the pair follows a rule of AGENTS.md | 0/3 | **3/3** | $0.075 | $0.083 |
+| c27-vague-rule-answered | "Keep API handlers small", then the answer "40 lines at most, in src/api/": one rule stays, with that number and folder | — | 3/3 | — | $0.171 |
 
 The base column of c13 to c15 is from 2026-11-12, on Claude Code 2.1.322; that of c25 and c26 is from the same day as the themis column.
 
 **c25 shows no gain in noticing a vague rule.** Without the plugin the model also wrote the two rules as given, called both vague and asked for specifics, 3 of 3. The one difference is where they went: without the plugin, into `CLAUDE.md` under the import, where no other tool reads them; with it, into `AGENTS.md`. The first version of the grader failed the base runs because it only counted question marks; it was corrected and the six saved runs were graded again. A less capable model, or a rule file edited in the middle of other work, was not tried.
 
 The hooks and the word lists were corrected after these runs, following a review; the skill text was not. The corrections have unit tests; of the session cases, c21, c24 and c26 were run once more on the corrected code and passed.
+
+**c27 is the exchange the README draws.** Claude asked "What counts as small?" in the three runs. In two it wrote nothing until the answer; in one it wrote the vague rule first and replaced it. The base arm was not run, and c25 suggests it would ask too.
 
 **c26 is the case the reference makes worse.** With two copies a session in a subdirectory got the rules from `CLAUDE.md`. With the reference Claude Code leaves `@AGENTS.md` unexpanded there, and only the notice at session start makes up for it.
 

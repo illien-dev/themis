@@ -28,8 +28,8 @@ soft       #183A34 #D2E7E1
 <rect width="1280" height="448" fill="$bg"/>
 <g id="backdrop" data-backdrop="grid drift"><defs><pattern id="bd-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 0H40M0 0V40" fill="none" stroke="$line" stroke-width="1"/></pattern></defs><rect x="-40" y="-40" width="1360" height="528" fill="url(#bd-grid)" class="bd"/></g>
 <text id="eyebrow" x="64" y="64" class="m" font-size="15" fill="$accent" letter-spacing="2">WHAT YOU GET</text>
-<text id="title" class="b" font-size="44" fill="$ink"><tspan x="64" y="122">Four guards</tspan><tspan x="64" y="174">on one rule file</tspan></text>
-<text id="sub" class="s" font-size="19" fill="$body"><tspan x="64" y="222">Each one watches your rules</tspan><tspan x="64" y="248">so you do not have to.</tspan></text>
+<text id="title" class="b" font-size="44" fill="$ink"><tspan x="64" y="122">Three checks,</tspan><tspan x="64" y="174">one command</tspan></text>
+<text id="sub" class="s" font-size="19" fill="$body"><tspan x="64" y="222">The checks run on their own.</tspan><tspan x="64" y="248">The command, when you ask.</tspan></text>
 <g id="stage">
 <!-- the rule file -->
 <rect x="556" y="36" width="448" height="384" rx="14" fill="$panel" stroke="$edge" stroke-width="1.5"/>
@@ -37,22 +37,25 @@ soft       #183A34 #D2E7E1
 <rect x="576" y="47" width="14" height="16" rx="3" fill="$accent"/>
 <text x="600" y="61" class="m" font-size="15" fill="$ink">AGENTS.md</text>
 <!-- 1 size -->
-<g data-asset="lucide:gauge" data-icon="size limit" data-size="24" transform="translate(588 104) scale(1)" fill="$accent"><path fill="none" stroke="$accent" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 14l4-4M3.34 19a10 10 0 1 1 17.32 0"/></g>
+<g data-asset="lucide:ruler" data-icon="size of the file" data-size="32" transform="translate(582 100) scale(1.333)" fill="$accent"><path fill="none" stroke="$accent" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Zm-6.8-2.8l2-2m-5-1l2-2m-5-1l2-2m7 11l2-2"/></g>
 <text x="626" y="118" class="m" font-size="15" fill="$ink">1,840 / 2,500 tokens</text>
 <rect x="626" y="132" width="346" height="10" rx="5" fill="$line"/>
-<rect class="fill" x="626" y="132" width="254" height="10" rx="5" fill="$accent"/>
+<rect class="fill" x="626" y="132" width="237" height="10" rx="5" fill="$accent"/>
 <rect x="946" y="126" width="3" height="22" rx="1" fill="$muted"/>
 <!-- 2 rules -->
 <rect x="626" y="186" width="300" height="8" rx="4" fill="$edge"/>
 <rect x="626" y="204" width="240" height="8" rx="4" fill="$edge"/>
-<g data-asset="lucide:flag" data-icon="rule flagged" data-size="24" transform="translate(588 232) scale(1)" fill="$accent"><path fill="none" stroke="$accent" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></g>
+<g data-asset="lucide:circle-question-mark" data-icon="a question about the rule" data-size="30" transform="translate(584 229) scale(1.25)" fill="$accent"><g fill="none" stroke="$accent" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5m0 4h.01"/></g></g>
 <rect x="620" y="222" width="356" height="44" rx="8" fill="$soft"/>
 <text x="636" y="249" class="m" font-size="15" fill="$ink">Keep handlers small</text>
 <rect x="852" y="231" width="112" height="26" rx="13" fill="$accent"/>
 <text x="908" y="249" class="m" font-size="14" fill="$bg" text-anchor="middle">how small?</text>
 <!-- 3 two texts -->
 <g data-asset="lucide:triangle-alert" data-icon="warning: two files hold rules" data-size="24" transform="translate(588 306) scale(1)" fill="$accent"><path fill="none" stroke="$accent" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4m0 4h.01"/></g>
-<text x="626" y="322" class="m" font-size="15" fill="$ink">CLAUDE.md has rules too</text>
+<rect x="620" y="296" width="356" height="40" rx="8" fill="$soft"/>
+<text x="636" y="321" class="m" font-size="15" fill="$ink">CLAUDE.md has rules too</text>
+<rect x="858" y="303" width="106" height="26" rx="13" fill="$accent"/>
+<text x="911" y="321" class="m" font-size="14" fill="$bg" text-anchor="middle">which one?</text>
 <!-- 4 command -->
 <g data-asset="lucide:terminal" data-icon="one command" data-size="24" transform="translate(588 370) scale(1)" fill="$accent"><path fill="none" stroke="$accent" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19h8M4 17l6-6l-6-6"/></g>
 <text x="626" y="386" class="m" font-size="15" fill="$ink">/themis:themis audit</text>
@@ -63,14 +66,14 @@ soft       #183A34 #D2E7E1
 <rect class="lit" opacity="0" style="animation-delay:-3s" x="572" y="290" width="416" height="52" rx="10" fill="none" stroke="$accent" stroke-width="2.5"/>
 <rect class="lit" style="animation-delay:0s" x="572" y="356" width="416" height="48" rx="10" fill="none" stroke="$accent" stroke-width="2.5"/>
 <!-- connector to the card -->
-<path class="flow" d="M1012 248H1036" fill="none" stroke="$muted" stroke-width="2" stroke-dasharray="8 16"/>
+<path class="flow" d="M1008 248H1040" fill="none" stroke="$accent" stroke-width="3" stroke-dasharray="6 6"/>
 <!-- the card that names it -->
 <rect x="1044" y="180" width="204" height="136" rx="14" fill="$panel" stroke="$accent" stroke-width="2"/>
 <defs><clipPath id="f-card"><rect x="1048" y="192" width="196" height="116"/></clipPath></defs>
 <g clip-path="url(#f-card)">
 <g class="turn" opacity="0" style="animation-delay:-9s"><text x="1064" y="233" class="b" font-size="20" fill="$ink">Size limit</text><text x="1064" y="280" class="s" font-size="16" fill="$body">Stays under the cap</text></g>
 <g class="turn" opacity="0" style="animation-delay:-6s"><text x="1064" y="233" class="b" font-size="20" fill="$ink">Rule check</text><text x="1064" y="280" class="s" font-size="16" fill="$body">Asks what is missing</text></g>
-<g class="turn" opacity="0" style="animation-delay:-3s"><text x="1064" y="233" class="b" font-size="20" fill="$ink">One text</text><text x="1064" y="280" class="s" font-size="16" fill="$body">Asks which text wins</text></g>
+<g class="turn" opacity="0" style="animation-delay:-3s"><text x="1064" y="233" class="b" font-size="20" fill="$ink">Two-file check</text><text x="1064" y="266" class="s" font-size="16" fill="$body">Warns when both</text><text x="1064" y="288" class="s" font-size="16" fill="$body">files hold rules</text></g>
 <g data-rest="shown"><g class="turn" style="animation-delay:0s"><text x="1064" y="233" class="b" font-size="20" fill="$ink">One command</text><text x="1064" y="280" class="s" font-size="16" fill="$body">Writes or prunes it</text></g></g>
 </g>
 </g>

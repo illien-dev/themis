@@ -9,7 +9,7 @@ muted      #8E948F #5E645F
 accent     #4FB3A3 #0F6B5F
 soft       #183A34 #D2E7E1
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 448" role="img" aria-label="In Claude Code, /themis:themis audit is typed; each rule of AGENTS.md gets a verdict: cut, cut, rewrite, move, keep; a card asks to apply the changes, the cursor clicks Yes, the cut and moved rules are struck through, NEVER skip the tests becomes Don't skip the tests, and the card says 4 changes applied.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 448" role="img" aria-label="In Claude Code, /themis:themis audit is typed. Five rules get a verdict: Write clean code, cut; Uses TypeScript and ESLint, cut; NEVER skip the tests, rewrite; Never run git push --force, move to a hook; npm run check before a PR, keep. A card asks to apply the changes, Yes is clicked, the cut and moved rules are struck through, NEVER skip the tests becomes Don't skip the tests, and the card says 4 changes applied.">
 <style>
 /* 12 s  type   |--typing--|==============================|back|
          chips          |c1|c2|c3|c4|c5|===================|out|
@@ -18,7 +18,7 @@ soft       #183A34 #D2E7E1
          strike                                   |in|=========|out|
          rewrite                                   |swap|=======|back| */
 @keyframes type{0%,2%{transform:translateX(-192px);animation-timing-function:steps(20,end)}14%,94%{transform:translateX(0);animation-timing-function:steps(20,end)}100%{transform:translateX(-192px)}}
-@keyframes chipin{0%,16%{opacity:0;transform:translateX(-8px)}19%,76%{opacity:1;transform:translateX(0)}80%,100%{opacity:0;transform:translateX(0)}}
+@keyframes chipin{0%,16%{opacity:0;transform:translateX(-8px)}19%,88%{opacity:1;transform:translateX(0)}92%,100%{opacity:0;transform:translateX(0)}}
 @keyframes cur{0%,34%{transform:translate(0,0)}44%,62%{transform:translate(-292px,-46px)}74%,100%{transform:translate(0,0)}}
 @keyframes press{0%,49%{transform:scale(1)}51%{transform:scale(.9)}54%,100%{transform:scale(1)}}
 @keyframes strike{0%,52%{opacity:0}56%,92%{opacity:1}97%,100%{opacity:0}}
@@ -56,37 +56,36 @@ soft       #183A34 #D2E7E1
 <text x="144" y="195" class="m" font-size="14" fill="$muted">Claude Code</text>
 
 <!-- the command -->
-<defs><clipPath id="cmd"><rect x="102" y="220" width="196" height="26"/></clipPath></defs>
+<defs><clipPath id="cmd"><rect x="102" y="220" width="212" height="26"/></clipPath></defs>
 <text x="82" y="238" class="m" font-size="16" fill="$accent">&gt;</text>
 <text x="104" y="238" class="m" font-size="16" fill="$ink">/themis:themis audit</text>
-<g clip-path="url(#cmd)"><rect class="type" x="297" y="220" width="200" height="26" fill="$panel"/></g>
-<rect class="caret" x="304" y="224" width="9" height="17" fill="$accent"/>
+<g clip-path="url(#cmd)"><g class="type"><rect x="297" y="220" width="220" height="26" fill="$panel"/><rect class="caret" x="302" y="224" width="9" height="17" fill="$accent"/></g></g>
 
 <!-- the rules and their verdicts -->
-<text x="104" y="282" class="m" font-size="16" fill="$ink"># AGENTS.md</text>
-<g class="strike"><rect x="100" y="275" width="114" height="2" fill="$ink"/></g>
-<g transform="translate(420 262)"><g class="chipin"><g data-kit="chip"><rect x="0.0" y="0.0" width="49" height="29.0" rx="14.5" fill="none" stroke="$accent" stroke-width="1.5"/><text x="24.5" y="19.8" class="s" font-size="15.0" fill="$accent" text-anchor="middle">cut</text></g></g></g>
+<text x="104" y="282" class="m" font-size="16" fill="$ink">Write clean code</text>
+<g class="strike"><rect x="100" y="275" width="162" height="2" fill="$ink"/></g>
+<g transform="translate(420 262)"><g class="chipin"><g data-kit="chip"><rect x="0.0" y="2.0" width="49" height="24.0" rx="12.0" fill="none" stroke="$accent" stroke-width="1.5"/><text x="24.5" y="18.8" class="s" font-size="14" fill="$accent" text-anchor="middle">cut</text></g></g></g>
 
 <text x="104" y="312" class="m" font-size="16" fill="$ink">Uses TypeScript and ESLint</text>
 <g class="strike"><rect x="100" y="305" width="258" height="2" fill="$ink"/></g>
-<g transform="translate(420 292)"><g class="chipin" style="animation-delay:-11.52s"><g data-kit="chip"><rect x="0.0" y="0.0" width="49" height="29.0" rx="14.5" fill="none" stroke="$accent" stroke-width="1.5"/><text x="24.5" y="19.8" class="s" font-size="15.0" fill="$accent" text-anchor="middle">cut</text></g></g></g>
+<g transform="translate(420 292)"><g class="chipin" style="animation-delay:-11.76s"><g data-kit="chip"><rect x="0.0" y="2.0" width="49" height="24.0" rx="12.0" fill="none" stroke="$accent" stroke-width="1.5"/><text x="24.5" y="18.8" class="s" font-size="14" fill="$accent" text-anchor="middle">cut</text></g></g></g>
 
 <g class="old" opacity="0"><text x="104" y="342" class="m" font-size="16" fill="$ink">NEVER skip the tests</text></g>
 <g class="strike"><text x="104" y="342" class="m" font-size="16" fill="$ink">Don't skip the tests</text></g>
-<g transform="translate(420 322)"><g class="chipin" style="animation-delay:-11.04s"><g data-kit="chip"><rect x="0.0" y="0.0" width="76" height="29.0" rx="14.5" fill="none" stroke="$accent" stroke-width="1.5"/><text x="37.9" y="19.8" class="s" font-size="15.0" fill="$accent" text-anchor="middle">rewrite</text></g></g></g>
+<g transform="translate(420 322)"><g class="chipin" style="animation-delay:-11.52s"><g data-kit="chip"><rect x="0.0" y="2.0" width="76" height="24.0" rx="12.0" fill="none" stroke="$accent" stroke-width="1.5"/><text x="37.9" y="18.8" class="s" font-size="14" fill="$accent" text-anchor="middle">rewrite</text></g></g></g>
 
-<text x="104" y="372" class="m" font-size="16" fill="$ink">Never edit dist/ by hand</text>
-<g class="strike"><rect x="100" y="365" width="238" height="2" fill="$ink"/></g>
-<g transform="translate(420 352)"><g class="chipin" style="animation-delay:-10.56s"><g data-kit="chip"><rect x="0.0" y="0.0" width="63" height="29.0" rx="14.5" fill="none" stroke="$accent" stroke-width="1.5"/><text x="31.5" y="19.8" class="s" font-size="15.0" fill="$accent" text-anchor="middle">move</text></g></g></g>
+<text x="104" y="372" class="m" font-size="16" fill="$ink">Never run `git push --force`</text>
+<g class="strike"><rect x="100" y="365" width="277" height="2" fill="$ink"/></g>
+<g transform="translate(420 352)"><g class="chipin" style="animation-delay:-11.28s"><g data-kit="chip"><rect x="0.0" y="2.0" width="96" height="24.0" rx="12.0" fill="none" stroke="$accent" stroke-width="1.5"/><text x="48" y="18.8" class="s" font-size="14" fill="$accent" text-anchor="middle">move: hook</text></g></g></g>
 
 <text x="104" y="402" class="m" font-size="16" fill="$ink">npm run check before a PR</text>
-<g transform="translate(420 382)"><g class="chipin" style="animation-delay:-10.08s"><g data-kit="chip"><rect x="0.0" y="0.0" width="59" height="29.0" rx="14.5" fill="none" stroke="$accent" stroke-width="1.5"/><text x="29.7" y="19.8" class="s" font-size="15.0" fill="$accent" text-anchor="middle">keep</text></g></g></g>
+<g transform="translate(420 382)"><g class="chipin" style="animation-delay:-11.04s"><g data-kit="chip"><rect x="0.0" y="2.0" width="59" height="24.0" rx="12.0" fill="none" stroke="$accent" stroke-width="1.5"/><text x="29.7" y="18.8" class="s" font-size="14" fill="$accent" text-anchor="middle">keep</text></g></g></g>
 
 <!-- the question -->
 <g class="card">
 <rect x="760" y="228" width="436" height="176" rx="12" fill="$bg" stroke="$edge" stroke-width="1.5"/>
-<g class="old" opacity="0"><text x="784" y="272" class="s" font-size="20" fill="$ink">Apply these changes?</text></g>
-<g class="strike"><text x="784" y="272" class="s" font-size="20" fill="$accent">4 changes applied</text></g>
+<g class="old" opacity="0"><text x="784" y="272" class="s" font-size="20" fill="$ink">Apply to AGENTS.md?</text></g>
+<g class="strike"><text x="784" y="272" class="s" font-size="20" fill="$accent">AGENTS.md: 4 changes applied</text></g>
 <text x="784" y="302" class="s" font-size="16" fill="$body">2 cut, 1 moved, 1 rewritten</text>
 <g class="btns" opacity="0"><g class="press"><g data-kit="button" data-clickable="true"><rect x="784.0" y="324.0" width="68" height="40" rx="20.0" fill="$accent"/><text x="817.8" y="349.6" class="b" font-size="16" fill="$bg" text-anchor="middle">Yes</text></g></g>
 <g data-kit="button" data-clickable="true"><rect x="870.0" y="324.0" width="61" height="40" rx="20.0" fill="none" stroke="$edge" stroke-width="1.5"/><text x="900.3" y="349.6" class="b" font-size="16" fill="$ink" text-anchor="middle">No</text></g>
